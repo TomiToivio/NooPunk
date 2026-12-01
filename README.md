@@ -14,6 +14,14 @@ The immediate priority is a small, standalone, scenario-neutral ABSS. Reuse the 
 
 RPG mechanics, human-player interfaces and science-fiction scenarios are **optional later layers**, not dependencies of the simulation. The previous NoöPunk scenario and detective adventure are retired as active development targets for now.
 
+Run the minimal scenario-neutral demo:
+
+```bash
+PYTHONPATH=src python -m social_sim.demo
+```
+
+See [the demo contract](docs/simulator/SCENARIO_NEUTRAL_DEMO_1335.md) for the assumptions and boundary.
+
 ## The LaclauGPT family
 
 | Project | Role |
