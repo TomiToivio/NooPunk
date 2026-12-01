@@ -31,6 +31,7 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from .demo import run_population
 from .kernel import Actor, ActorKind, Simulation, SocialEdge, build
 
 #: How many synthetic individuals the baseline population holds, and how densely they are tied.
@@ -149,7 +150,7 @@ def run_baseline(
 ) -> BaselineReport:
     """Run the baseline and return its report. Two calls with the same arguments are identical."""
     simulation = build_baseline_world(seed=seed, actors=actors, ties=ties)
-    simulation.run(steps, rule=rule)
+    record = run_population(simulation, steps=steps, rule=rule)
     return BaselineReport(
         seed=seed,
         steps=steps,
@@ -157,8 +158,8 @@ def run_baseline(
         actors=len(simulation.actors),
         ties=len(simulation.social),
         events=len(simulation.events),
-        digest=simulation.digest(),
-        event_log=tuple(event.to_dict() for event in simulation.events),
+        digest=record["digest"],
+        event_log=tuple(record["events"]),
     )
 
 

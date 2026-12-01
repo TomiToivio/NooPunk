@@ -165,3 +165,7 @@ built on it. The older slice is a null-model demo with a single `provenance` str
 
 **Do not add features to both.** Any further simulator work extends `src/social_sim/`; when the canonical path covers the
 null-model demo, delete `src/simulation/ai26_research.py` and its test rather than maintaining two simulators.
+
+### Scenario-neutral ABSS demo (#1335)
+
+PRs #1337 and #1338 both merged; retain one shared execution/report path in `src/social_sim/demo.py` over the canonical kernel. `baseline.py` supplies the configurable fixture and compatibility summary only; no second engine. See [inventory](simulator/ABSS_BASELINE_1335.md).

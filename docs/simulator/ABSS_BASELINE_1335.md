@@ -9,9 +9,10 @@ built yet.
 | File | Lines | What it is |
 |---|---|---|
 | `kernel.py` | 460 | The standalone simulator kernel: synthetic actors, typed social ties, seeded per-step rule execution, events that cite the rule and inputs, `snapshot()`/`from_snapshot()` for resuming, `digest()` for reproducibility. Imports nothing from NoöPunk's RPG or engine. |
-| `ai26.py` | 733 | The read-only AI26 adapter: validates a canonical LaclauGPT record, projects coded discourse objects into the simulator, labels each item `observed` / `inferred` / `simulated`, and **refuses** rather than coercing (dangling evidence, unsupported schema, rejected review). |
+| `ai26.py` | 733 | The read-only AI26 adapter: validates a canonical LaclauGPT record, projects coded discourse objects into the simulator, labels evidence `observed` and analytical categories `inferred`, and **refuses** rather than coercing (dangling evidence, unsupported schema, rejected review). |
 | `graphs.py` | 479 | Graph projections over a simulation: who is tied to whom, over which relation and at which step. |
-| `baseline.py` | 245 | **This increment.** A scenario-neutral run: a synthetic population, stated ties, one rule, a seed, a digest. |
+| `demo.py` | — | Canonical minimal fixture, run and JSON event report (#1338). |
+| `baseline.py` | — | Optional configurable synthetic population and compatibility CLI (#1337); delegates run/report generation to the demo. |
 | `__init__.py` | 11 | Package surface. |
 
 Tests covering them today — **95 passing** before this increment:
@@ -31,15 +32,15 @@ Docs: `docs/simulator/BOUNDARY_AND_CONTRACTS_1286.md` (the four kinds of materia
 ## The baseline demonstration
 
 ```bash
-python -m social_sim.baseline --seed 7 --steps 10          # readable summary
-python -m social_sim.baseline --seed 7 --steps 10 --json   # full report
+PYTHONPATH=src python -m social_sim.baseline --seed 7 --steps 10          # readable summary
+PYTHONPATH=src python -m social_sim.baseline --seed 7 --steps 10 --json   # full report
 ```
 
 ```
 ABSS baseline — seed 7, 10 steps, rule 'broadcast'
   population : 14 actors, 18 social ties
   events     : 10 (first speaker: a01)
-  digest     : 93c8afe75177e24e…
+  digest     : 7ddc0c8575922749…
   every actor, tie and event is synthesized or simulated; nothing here is an observation
 ```
 
@@ -73,3 +74,7 @@ Acceptance criterion 3 (inventory + minimal reproducible scenario-neutral demons
 increment. Criteria 1 and 2 concern the READMEs and the website; 4 concerns preserving prior material,
 which this change does not touch — the scenario archive, the RPG and the manuscript directories are
 untouched.
+
+## Reconciliation after #1337 and #1338
+
+Both PRs merged. Keep `demo.py` as the canonical minimal demonstration and shared execution/report path; `baseline.py` supplies only a larger configurable fixture and its existing summary interface. Do not develop a second engine or report implementation. See [minimal demo](SCENARIO_NEUTRAL_DEMO_1335.md).
