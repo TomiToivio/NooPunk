@@ -1,3 +1,11 @@
+# CURRENT AUTHOR DIRECTIVE: ABSS FIRST (#1335; 2026-12-01)
+
+**This supersedes all conflicting prior project priorities below.** NoöPunk is LaclauGPT's extremely experimental, optional agent-based social simulation (ABSS) component. First extend the existing standalone `src/social_sim/` kernel and adapter toward a simple, reproducible, scenario-neutral ABSS; don't create parallel engines. Science-fiction scenarios, detective adventures and RPG/player interfaces are deferred optional layers. Prior story-first and scenario-first directives are historical, not active implementation mandates. See [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
+
+Neither PCM nor NoöPunk is needed for the academic LaclauGPT pipeline. Keep empirical evidence, inferred categories, synthetic agents, model assumptions, and fictional outcomes separate. Preserve every author-only and frozen-path restriction below, the anti-duplication gate, and the prompt archive rule. Do not silently reactivate RPG work or change Tomi's manuscripts.
+
+---
+
 # CURRENT PRODUCT DIRECTION: ETSIVÄ ROMPPAINEN DETECTIVE ADVENTURE (#1310; 2026-11-07)
 
 **This directive supersedes conflicting old full-RPG, simulator-first, and sole-tracker instructions in this file.** The **playable NoöPunk game is a small cyberpunk detective interactive-fiction adventure**, not a full RPG. `NooPunk-Simulator/` hosts the game, while the LaclauGPT social model is optional background research. `NooPunk-Story/` is Tomi's interactive script and possible novel.
