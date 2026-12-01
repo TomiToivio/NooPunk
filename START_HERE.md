@@ -1,6 +1,9 @@
 # START HERE: NoöPunk detective interactive fiction (2026-11-07, #1310)
 
-**CURRENT DIRECTION:** NoöPunk is an **Etsivä Romppainen detective adventure**, NOT an active full RPG. Older CWN/Godot instructions below are archived historical context, not implementation priority.
+**CURRENT DIRECTION (2026-12-01, [#1335](https://github.com/TomiToivio/NooPunk/issues/1335)):** NoöPunk's active target is an **agent-based social simulation (ABSS) for LaclauGPT**. The detective adventure is an **optional** layer; the RPG stays archived. Older CWN/Godot instructions below are historical context, not implementation priority.
+
+- **Run the baseline simulation:** `python -m social_sim.baseline --seed 7 --steps 10` (inventory: [`docs/simulator/ABSS_BASELINE_1335.md`](docs/simulator/ABSS_BASELINE_1335.md))
+- **The simulator kernel:** `src/social_sim/kernel.py`; the read-only AI26 adapter: `src/social_sim/ai26.py`
 
 - **Play development fixture:** `python3 NooPunk-Simulator/Code/adventure.py`
 - **Run focused checks:** `python3 -m unittest discover -s tests -p 'test_detective_adventure_1310.py' -v`
