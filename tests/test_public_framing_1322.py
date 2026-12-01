@@ -26,60 +26,60 @@ def first_screen(path: Path, *, lines: int = 60) -> str:
 
 
 class ReadmeFramingTests(unittest.TestCase):
+    """The author decision #1335 supersedes the story-first README framing."""
+
     def setUp(self) -> None:
         self.text = README.read_text(encoding="utf-8")
         self.head = first_screen(README)
 
-    def test_the_title_is_the_first_line(self):
-        self.assertEqual(self.text.splitlines()[0], "# NoöPunk: Etsivä Romppainen ja Uusi Paradigma")
+    def test_the_title_is_abss_first(self):
+        self.assertEqual(self.text.splitlines()[0], "# NoöPunk — Agent-Based Social Simulation")
+        self.assertIn("#1335", self.head)
 
-    def test_it_says_plainly_that_this_is_not_a_full_rpg(self):
-        self.assertIn("not a full RPG", self.head)
+    def test_noopunk_is_an_optional_experimental_component(self):
+        self.assertIn("optional agent-based social simulation", self.text)
+        self.assertIn("extremely experimental", self.text)
+        self.assertIn("component of [LaclauGPT]", self.text)
 
-    def test_the_three_shocks_are_named_early(self):
-        head = self.head.lower()
-        for phrase in ("agi", "uap", "consciousness"):
-            self.assertIn(phrase, head, phrase)
+    def test_the_three_goals_are_named(self):
+        for phrase in ("agent-based social simulation", "role-playing games", "science fiction"):
+            self.assertIn(phrase, self.text, phrase)
 
-    def test_the_author_influences_are_named(self):
-        for name in ("Vallée", "idealism", "quantum-information panpsychism"):
-            self.assertIn(name, self.text, name)
+    def test_abss_is_the_immediate_priority(self):
+        self.assertIn("## ABSS first", self.text)
+        self.assertIn("scenario-neutral", self.text)
+        self.assertIn("synthetic agents", self.text)
+        self.assertIn("seeded experiments", self.text)
+        self.assertIn("event logs", self.text)
 
-    def test_the_personal_forecast_is_not_presented_as_consensus(self):
-        self.assertIn("personal forecast", self.text)
-        self.assertIn("not a claim of scientific consensus", self.text)
+    def test_the_demo_is_reproducible_and_documented(self):
+        self.assertIn("python -m social_sim.demo", self.text)
+        self.assertIn("SCENARIO_NEUTRAL_DEMO_1335.md", self.text)
 
-    def test_the_five_levels_are_distinguished(self):
-        section = self.text.split("what is fiction", 1)[-1]
-        for level in ("Established", "Live research", "Contested claims", "Fiction"):
-            self.assertIn(level, section, level)
-        self.assertIn("Telepathy Tapes", self.text)
+    def test_pcm_and_noopunk_are_not_academic_dependencies(self):
+        self.assertIn("Panpsychic Cyborg Multitude", self.text)
+        self.assertIn("Neither PCM nor NoöPunk is required", self.text)
+        self.assertIn("not dependencies of the research pipeline", self.text)
 
-    def test_the_rpg_pause_is_explained_with_its_reasons(self):
-        self.assertIn("paused, not deleted", self.text)
-        for reason in ("Noösphere", "Physical, Cyber and Astral"):
-            self.assertIn(reason, self.text, reason)
-
-    def test_the_crisis_has_not_happened(self):
-        self.assertIn("has not happened yet", self.text)
-
-    def test_both_prototype_commands_are_present_and_run(self):
-        self.assertIn("python scripts/noopunk_case.py", self.text)
-        self.assertIn("python3 NooPunk-Simulator/Code/adventure.py", self.text)
-        self.assertTrue((ROOT / "scripts" / "noopunk_case.py").is_file())
-        self.assertTrue((ROOT / "NooPunk-Simulator" / "Code" / "adventure.py").is_file())
-
-    def test_development_material_is_labelled_development_material(self):
-        self.assertIn("development material", self.text)
+    def test_the_four_kinds_of_material_are_kept_apart(self):
+        self.assertIn("synthetic agents", self.text)
+        self.assertIn("model assumptions", self.text)
+        self.assertIn("simulated outcomes", self.text)
+        self.assertIn("empirical findings", self.text)
 
     def test_the_read_only_boundaries_are_stated(self):
-        self.assertIn("NooPunk-Story/Story/", self.text)
-        self.assertIn("NooPunk-Simulator/Paper/", self.text)
-        self.assertIn("agents read-only", self.text)
+        for path in ("NooPunk-Story/Story/", "NooPunk-Simulator/Paper/"):
+            self.assertIn(path, self.text, path)
+        self.assertIn("agents must not edit", self.text)
 
-    def test_the_old_rpg_is_pointed_at_as_historical(self):
+    def test_the_rpg_archive_is_frozen_and_historical(self):
         self.assertIn("NooPunk-RPG", self.text)
-        self.assertIn("historical or optional work", self.text)
+        self.assertIn("RPG archive remains frozen", self.text)
+        self.assertIn("historical development material", self.text)
+
+    def test_the_old_scenario_is_not_the_active_target(self):
+        self.assertIn("retired as active development targets", self.text)
+        self.assertIn("optional later layers", self.text)
 
 
 class PagesFramingTests(unittest.TestCase):
