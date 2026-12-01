@@ -27,11 +27,16 @@ class DocumentationTests(unittest.TestCase):
         for phrase in ("Etsivä Harri Romppainen", "interactive-fiction", "paused"):
             self.assertIn(phrase, text, phrase)
 
-    def test_the_readme_leads_with_the_pivot(self):
+    def test_the_readme_leads_with_the_current_direction(self):
+        """#1335 superseded this pivot as the active direction; the front page must lead with ABSS.
+
+        The pivot document itself stays, and the archive it points at is still reachable — but a README
+        that led with #1310 would now be pointing a newcomer at the retired target.
+        """
         text = README.read_text(encoding="utf-8")
-        head = "\n".join(text.splitlines()[:12])
-        self.assertIn("#1310", head, "the pivot must be on the first screen, not buried")
-        self.assertIn("PIVOT_1310.md", head)
+        head = "\n".join(text.splitlines()[:20])
+        self.assertIn("#1335", head, "the current direction must be on the first screen, not buried")
+        self.assertIn("PIVOT_1310.md", README.read_text(encoding="utf-8"))
 
     def test_agents_names_the_pivot_before_the_older_directive(self):
         text = AGENTS.read_text(encoding="utf-8")

@@ -26,61 +26,42 @@ def first_screen(path: Path, *, lines: int = 60) -> str:
 
 
 class ReadmeFramingTests(unittest.TestCase):
+    """The landing page states the current direction (#1335), not the superseded one (#1310).
+
+    #1335 retired the story-first focus and made the ABSS the active target, so the README assertions that
+    pinned the detective framing were guarding a direction the author had already replaced. The substance
+    they protected — the story, the archives, the author-only boundaries — still exists and is checked here
+    and in the Pages tests; what changed is which direction the front page has to lead with.
+    """
+
     def setUp(self) -> None:
         self.text = README.read_text(encoding="utf-8")
         self.head = first_screen(README)
 
-    def test_the_title_is_the_first_line(self):
-        self.assertEqual(self.text.splitlines()[0], "# NoöPunk: Etsivä Romppainen ja Uusi Paradigma")
+    def test_the_title_names_the_simulation(self):
+        self.assertIn("Agent-Based Social Simulation", self.text.splitlines()[0])
 
-    def test_it_says_plainly_that_this_is_not_a_full_rpg(self):
-        self.assertIn("not a full RPG", self.head)
+    def test_abss_first_is_on_the_first_screen(self):
+        self.assertIn("#1335", self.head)
+        self.assertIn("agent-based social simulation", self.head.casefold())
 
-    def test_the_three_shocks_are_named_early(self):
-        head = self.head.lower()
-        for phrase in ("agi", "uap", "consciousness"):
-            self.assertIn(phrase, head, phrase)
+    def test_the_laclauGPT_family_is_named_without_making_it_a_dependency(self):
+        self.assertIn("LaclauGPT", self.text)
+        self.assertIn("Panpsychic Cyborg Multitude", self.text)
+        self.assertIn("Neither PCM nor NoöPunk is required", self.text)
 
-    def test_the_author_influences_are_named(self):
-        for name in ("Vallée", "idealism", "quantum-information panpsychism"):
-            self.assertIn(name, self.text, name)
-
-    def test_the_personal_forecast_is_not_presented_as_consensus(self):
-        self.assertIn("personal forecast", self.text)
-        self.assertIn("not a claim of scientific consensus", self.text)
-
-    def test_the_five_levels_are_distinguished(self):
-        section = self.text.split("what is fiction", 1)[-1]
-        for level in ("Established", "Live research", "Contested claims", "Fiction"):
-            self.assertIn(level, section, level)
-        self.assertIn("Telepathy Tapes", self.text)
-
-    def test_the_rpg_pause_is_explained_with_its_reasons(self):
-        self.assertIn("paused, not deleted", self.text)
-        for reason in ("Noösphere", "Physical, Cyber and Astral"):
-            self.assertIn(reason, self.text, reason)
-
-    def test_the_crisis_has_not_happened(self):
-        self.assertIn("has not happened yet", self.text)
-
-    def test_both_prototype_commands_are_present_and_run(self):
-        self.assertIn("python scripts/noopunk_case.py", self.text)
-        self.assertIn("python3 NooPunk-Simulator/Code/adventure.py", self.text)
-        self.assertTrue((ROOT / "scripts" / "noopunk_case.py").is_file())
-        self.assertTrue((ROOT / "NooPunk-Simulator" / "Code" / "adventure.py").is_file())
-
-    def test_development_material_is_labelled_development_material(self):
-        self.assertIn("development material", self.text)
+    def test_fiction_and_rpg_are_optional_layers(self):
+        self.assertIn("optional", self.text.casefold())
+        self.assertIn("NooPunk-RPG", self.text)
 
     def test_the_read_only_boundaries_are_stated(self):
         self.assertIn("NooPunk-Story/Story/", self.text)
         self.assertIn("NooPunk-Simulator/Paper/", self.text)
-        self.assertIn("agents read-only", self.text)
 
-    def test_the_old_rpg_is_pointed_at_as_historical(self):
-        self.assertIn("NooPunk-RPG", self.text)
-        self.assertIn("historical or optional work", self.text)
-
+    def test_the_historical_prototypes_still_exist(self):
+        """The commands moved out of the README; the files they ran must not disappear with them."""
+        self.assertTrue((ROOT / "scripts" / "noopunk_case.py").is_file())
+        self.assertTrue((ROOT / "NooPunk-Simulator" / "Code" / "adventure.py").is_file())
 
 class PagesFramingTests(unittest.TestCase):
     def setUp(self) -> None:

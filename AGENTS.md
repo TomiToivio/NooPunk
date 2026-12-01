@@ -2,7 +2,10 @@
 
 **This supersedes all conflicting prior project priorities below.** NoöPunk is LaclauGPT's extremely experimental, optional agent-based social simulation (ABSS) component. First extend the existing standalone `src/social_sim/` kernel and adapter toward a simple, reproducible, scenario-neutral ABSS; don't create parallel engines. Science-fiction scenarios, detective adventures and RPG/player interfaces are deferred optional layers. Prior story-first and scenario-first directives are historical, not active implementation mandates. See [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
 
-Neither PCM nor NoöPunk is needed for the academic LaclauGPT pipeline. Keep empirical evidence, inferred categories, synthetic agents, model assumptions, and fictional outcomes separate. Preserve every author-only and frozen-path restriction below, the anti-duplication gate, and the prompt archive rule. Do not silently reactivate RPG work or change Tomi's manuscripts.
+Neither PCM nor NoöPunk is needed for the academic LaclauGPT pipeline. The **#897 foundational lock** still stands, and so does the **HARD FREEZE** on the Without Number rules
+engine and RPG material: this ABSS direction authorises building the simulator, not replacing or developing
+the core, and it does not change game canon (`mods/noopunk` overlays included). Any RPG-related diff needs Tomi's
+explicit reactivation. Keep empirical evidence, inferred categories, synthetic agents, model assumptions, and fictional outcomes separate. Preserve every author-only and frozen-path restriction below, the anti-duplication gate, and the prompt archive rule. Do not silently reactivate RPG work or change Tomi's manuscripts.
 
 ---
 
