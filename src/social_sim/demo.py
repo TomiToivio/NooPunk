@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .kernel import Actor, ActorKind, SocialEdge, build
+from .kernel import Actor, ActorKind, KernelError, Origin, Simulation, SocialEdge, build
 
 __all__ = ["DEMO_VERSION", "demo_population", "main", "run_demo"]
 
@@ -47,17 +47,25 @@ def demo_population(seed: int = 7):
 def run_demo(*, seed: int = 7, steps: int = 8) -> dict[str, Any]:
     """Run the scenario-neutral demonstration and return a JSON-safe record."""
     simulation = demo_population(seed)
-    simulation.run(steps)
+    return run_population(simulation, steps=steps)
+
+
+def run_population(simulation: Simulation, *, steps: int, rule: str = "broadcast") -> dict[str, Any]:
+    """Run a synthetic fixture through the canonical kernel and serialize its results."""
+    if any(item.provenance.origin is not Origin.SYNTHESIZED for item in [*simulation.actors.values(), *simulation.social]):
+        raise KernelError("demo requires synthesized actors and ties")
+    simulation.run(steps, rule=rule)
     return {
         "demo": "scenario-neutral-abss",
         "demo_version": DEMO_VERSION,
-        "seed": seed,
+        "seed": simulation.seed,
         "steps": steps,
         "assumptions": {
-            "rule": "broadcast",
+            "rule": rule,
             "rule_description": (
                 "one speaker per step, chosen uniformly among actors with an outgoing social tie; "
                 "the listener is chosen uniformly among that speaker's outgoing ties"
+                if rule == "broadcast" else "no communication events" if rule == "noop" else "see registered rule"
             ),
             "time": "one integer step; no duration or wall-clock claim",
             "population": "synthetic actors and ties; no observed person or corpus record",
