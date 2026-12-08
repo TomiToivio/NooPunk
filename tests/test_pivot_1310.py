@@ -27,11 +27,11 @@ class DocumentationTests(unittest.TestCase):
         for phrase in ("Etsivä Harri Romppainen", "interactive-fiction", "paused"):
             self.assertIn(phrase, text, phrase)
 
-    def test_the_readme_leads_with_the_pivot(self):
+    def test_the_readme_leads_with_abss_first(self):
         text = README.read_text(encoding="utf-8")
         head = "\n".join(text.splitlines()[:12])
-        self.assertIn("#1310", head, "the pivot must be on the first screen, not buried")
-        self.assertIn("PIVOT_1310.md", head)
+        self.assertIn("#1335", head, "the ABSS-first decision must be on the first screen")
+        self.assertIn("Agent-Based Social Simulation", head)
 
     def test_agents_names_the_pivot_before_the_older_directive(self):
         text = AGENTS.read_text(encoding="utf-8")

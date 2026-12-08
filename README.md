@@ -1,6 +1,6 @@
 # NoöPunk — Agent-Based Social Simulation
 
-**NoöPunk is the extremely experimental, optional agent-based social simulation (ABSS) component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).**
+**NoöPunk is the extremely experimental, optional agent-based social simulation (ABSS) component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction: [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
 
 It has three goals:
 

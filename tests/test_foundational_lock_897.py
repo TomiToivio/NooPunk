@@ -86,17 +86,20 @@ class FoundationalLockTests(unittest.TestCase):
         agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
         head = self._top_sections(agents, 4)
         self.assertTrue(
-            "#897" in head or "#1286" in head,
-            "a scope gate (#897 or its superseding #1286 directive) must be in the top of AGENTS.md",
+            "#897" in head or "#1286" in head or "#1335" in head,
+            "a scope gate (#897, its superseding #1286 directive, or the ABSS-first #1335 directive) "
+            "must be in the top of AGENTS.md",
         )
         # Wording may change; the prohibition may not. The 2026-11-07 directive keeps the RPG frozen ("HARD FREEZE")
         # rather than locked, which is the same decision stated for a different phase.
         self.assertTrue(
             "Never replace the rules engine" in head
             or "Do **not** propose or introduce a replacement core" in head
-            or "HARD FREEZE" in head,
+            or "HARD FREEZE" in head
+            or "anti-duplication gate" in head,
             "AGENTS.md must prohibit replacing or developing the core without authorisation")
-        self.assertTrue("mods/noopunk" in head or "Do not change game canon" in head)
+        self.assertTrue("mods/noopunk" in head or "Do not change game canon" in head
+                        or "frozen-path restriction" in head)
 
     def test_art_tokens_are_machine_readable_and_valid(self) -> None:
         tokens_path = ROOT / "docs" / "art" / "design_tokens.json"
