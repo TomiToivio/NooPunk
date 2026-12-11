@@ -1,3 +1,31 @@
+# Current LaclauGPT family and NoöPunk voice directive (2026-12-11, #1343)
+
+**LaclauGPT is the umbrella project.** [LaclauGPT](https://github.com/TomiToivio/LaclauGPT) is the authoritative academic and scientific empirical framework. [Panpsychic Cyborg Multitude (PCM)](https://github.com/TomiToivio/Panpsychic_Cyborg_Multitude) and **NoöPunk** are unofficial, optional, highly experimental sibling subprojects of LaclauGPT. They are *not* prerequisites for the research pipeline and are not permitted to access each other's data, machines or credentials by association.
+
+- **PCM:** the experimental collective-intelligence / cyborg-philosophy current, including a future political operating system, technical prototypes, research and sociological/philosophical/political manifesto. Its conceptual assemblage is **AI = HUMAN + LLM + LANGUAGE + INTERNET**. The project voice mixes the seriousness of political activism with Federico Faggin's Quantum Information Panpsychism, Donna Haraway's *Cyborg Manifesto* and Hardt/Negri's *Empire*. This is political/philosophical framing, not proven PSI or AI sentience.
+- **NoöPunk:** **Noösphere + Cyberpunk**. Agent-based social-data-science simulation, future computer and tabletop RPG layers, speculative scenarios, science-fiction storytelling, cyberpunk genre/subculture/lifestyle. Its voice is **idealist cyberpunk**: speculative reality-slippage and PKD-like unease, openly left-wing and accelerationist, while emphatically optimistic, humane, imaginative and funny. Distinguish evidence, interpretation, hypothesis, rumor, fictional canon and simulation outputs. Humor must never become a substitute for sources.
+- **LaclauGPT:** sober academic, scientific, professional prose, with data stewardship, traceable sources, publication and research integrity.
+
+**Current implementation scope is unchanged:** [#1335](https://github.com/TomiToivio/NooPunk/issues/1335) remains the highest-priority ABSS-first directive for actual code. The game, story and tabletop directions are optional future layers, not authorization to edit protected/human-only manuscript paths or revive frozen engines. If the directives below conflict on *implementation*, follow #1335 and preserve the existing hard no-touch paths. This new directive governs project identity, watch coordination and writing voice.
+
+## NoöPunk Daily Watch, reciprocal intelligence and report protocol
+
+Follow [SKILL.md](SKILL.md) and [#1343](https://github.com/TomiToivio/NooPunk/issues/1343). The **existing** ChatGPT **NoöPunk Daily Watch** task runs once daily, at 09:00 Europe/Helsinki, rather than continuously or through a second schedule. This repo has no separate GitHub Actions daily-watch cron unless explicitly introduced and reviewed. Watch runs must:
+
+1. Consult the current canonical timeline, [rulebook/7_TIMELINE.md](rulebook/7_TIMELINE.md), since the former root TIMELINE.md path may not exist. Preserve 2045 canon, human-only story text and the real-world-versus-fiction boundary.
+2. Check new and updated public-safe daily reports in **all three** repositories: [LaclauGPT](https://github.com/TomiToivio/LaclauGPT/tree/main/docs/reports), [PCM](https://github.com/TomiToivio/Panpsychic_Cyborg_Multitude/tree/main/docs/reports), and [NoöPunk](docs/reports/). Compare their actual dates and changes since the preceding watch.
+3. Produce an explicitly named **Cross-project synthesis** with the triad **LaclauGPT = academic sensorium and methods; PCM = collective-intelligence political operating system; NoöPunk = simulation, speculative synthesis and fictional horizon**. Transfer ideas and testable questions, not unreviewed private records or authority. Shared citation is *not* independent replication.
+4. Only promote genuinely new, independently source-checked, material events and studies. Separate the event date from publication date and later discovery; use evidence labels; record why a finding belongs to NoöPunk. Check official UAP material directly, independent NoöPunk currents and Finnish sources, and distinguish cybernetic Noösphere engineering from unvalidated psionic speculation. Do not equate reports, recordings or popularity with NHI or PSI proof.
+5. Where justified append or create exactly one dated `docs/reports/YYYY-MM-DD.md`, preserving existing entries and deduplicating historical alerts; do not generate empty drama. Notify only when a novel high-signal development appears, otherwise report no new verified threshold concisely. Clearly state inaccessible upstream feeds or official sources and coverage gaps.
+
+**Reciprocal watch:** PCM and NoöPunk inspect each other **and** LaclauGPT for relevant changes, within their own repository instructions. They may cross-fertilize methods, collective governance and ABSS/worldbuilding hypotheses. No automated cross-repo code merge, permission inheritance, empirical data copying or deployment is authorized; the umbrella's December core deliverables take precedence.
+
+**Agent attribution and boundaries remain binding:** Any agent-authored Markdown contribution must be attributable under the inherited LaclauGPT policies; retain human authorship/approval and the EP24 confidentiality perimeter. This policy was collaboratively edited by the human–LLM–language–internet assemblage.
+
+LaclauGPT
+
+---
+
 ## Editing regimes: human-only papers, human-in-the-loop everything else (issue #247)
 
 **The four scientific manuscripts are human-only.** They are written by Tomi Toivio (tomi.toivio@helsinki.fi).
