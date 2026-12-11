@@ -10,7 +10,7 @@
 
 ## NoöPunk Daily Watch, reciprocal intelligence and report protocol
 
-Follow [SKILL.md](SKILL.md) and [#1343](https://github.com/TomiToivio/NooPunk/issues/1343). The **existing** ChatGPT **NoöPunk Daily Watch** task runs once daily, at 09:00 Europe/Helsinki, rather than continuously or through a second schedule. This repo has no separate GitHub Actions daily-watch cron unless explicitly introduced and reviewed. Watch runs must:
+Follow [SKILL.md](SKILL.md) and [#1343](https://github.com/TomiToivio/NooPunk/issues/1343). The **NoöPunk Daily Watch** Hermes cron job (job `8db3a7769f40`, name "NoöPunk Daily Watch") runs once daily at 09:00 Europe/Helsinki, rather than continuously or through a second schedule (the earlier ChatGPT task of the same name is superseded as the scheduler; a duplicate Hermes job or a new timer is not authorized). This repo has no separate GitHub Actions daily-watch cron unless explicitly introduced and reviewed. Watch runs must:
 
 1. Consult the current canonical timeline, [rulebook/7_TIMELINE.md](rulebook/7_TIMELINE.md), since the former root TIMELINE.md path may not exist. Preserve 2045 canon, human-only story text and the real-world-versus-fiction boundary.
 2. Check new and updated public-safe daily reports in **all three** repositories: [LaclauGPT](https://github.com/TomiToivio/LaclauGPT/tree/main/docs/reports), [PCM](https://github.com/TomiToivio/Panpsychic_Cyborg_Multitude/tree/main/docs/reports), and [NoöPunk](docs/reports/). Compare their actual dates and changes since the preceding watch.
