@@ -20,6 +20,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Install test-only dependencies
+        # pytest runs the pytest-style modules (e.g. the #1335 ABSS baseline). It is a test runner, not a
+        # runtime dependency: the game and the rules layer stay standard-library only.
+        run: pip install pytest
+
       - name: Install authoring-tool dependencies
         # tools/graph_authoring.py is the only YAML reader in the repository; the rules layer stays
         # standard-library-only, so PyYAML is installed for the tests instead of as a runtime
@@ -28,6 +33,10 @@ jobs:
         run: pip install PyYAML==6.0.2
       - name: Test executable game code
         run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Test the pytest-style modules
+        # `unittest discover` imports every test_*.py, so a pytest-style module either crashes the job
+        # (ModuleNotFoundError: pytest) or imports and never runs. Run the modules explicitly.
+        run: python -m pytest tests/test_issue_1335_abss_baseline.py -q
       - name: Test the separate strategy-game package
         # issue #282: strategy_game is a standalone package with its own tests, and
         # `discover -s tests` never reaches it. Without this step its tests exist and never run.
