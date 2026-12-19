@@ -261,6 +261,8 @@ func _physics_process(_delta: float) -> void:
 		player.velocity = Vector2.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if direction.is_zero_approx():
+		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	player.velocity = direction * SPEED
 	player.move_and_slide()
 
