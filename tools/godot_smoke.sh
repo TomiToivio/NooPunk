@@ -46,5 +46,8 @@ if ! printf '%s' "$output" | grep -q "WARD_READY"; then
 fi
 echo "ok: $(printf '%s' "$output" | grep -o 'WARD_READY.*' | head -1)"
 
+echo "== platform slice play smoke =="
+"$GODOT" --headless --path . --script res://tools/street_smoke.gd || exit 1
+
 echo "== interaction smoke =="
 "$GODOT" --headless --path . --script res://tools/ward_integration.gd || exit 1

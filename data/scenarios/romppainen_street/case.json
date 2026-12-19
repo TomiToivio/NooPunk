@@ -1,0 +1,38 @@
+{
+  "id": "romppainen_street_development_fixture",
+  "development_fixture": true,
+  "canon": false,
+  "note": "Synthetic, noncanonical development case for the playable slice (#1350). Invented for testing the platform; not author prose and not story canon.",
+  "character": {
+    "name": "Etsivä Harri Romppainen",
+    "stats": { "INT": 14, "PER": 12, "WIL": 10 },
+    "skills": { "Observation": 1, "Streetwise": 1 }
+  },
+  "npcs": [
+    { "id": "noodle_vendor", "name": "Ilona, the night noodle vendor" }
+  ],
+  "objects": [
+    {
+      "id": "dumpster",
+      "label": "Overflowing dumpster",
+      "effects": [
+        { "clue": "synthetic_receipt" },
+        { "journal": "A synth-noodle receipt, stamped 03:12, under the dumpster lid." }
+      ]
+    }
+  ],
+  "clues": {
+    "synthetic_receipt": { "label": "A synth-noodle receipt stamped 03:12" },
+    "vendor_statement": { "label": "Ilona saw a courier leave the alley at 03:05" }
+  },
+  "resolution": {
+    "requires_clues": ["synthetic_receipt", "vendor_statement"]
+  },
+  "endings": {
+    "solved": {
+      "label": "Case closed (development slice)",
+      "prose": "The receipt and Ilona's word line up: someone bought noodles at 03:12 and left the alley at 03:05. Two small facts, one trail. This is a development fixture — the real case is Tomi's to write.",
+      "requires": []
+    }
+  }
+}
