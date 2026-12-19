@@ -1,26 +1,26 @@
-# NoöPunk — Agent-Based Social Simulation
+# NoöPunk — Game First
 
-**NoöPunk is the extremely experimental, optional agent-based social simulation (ABSS) component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction: [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
+**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction: [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) — game first.
 
 It has three goals:
 
-1. **Agent-based social simulation:** build a basic, inspectable simulator of social agents, relations, communication and emergent political dynamics, informed by LaclauGPT.
-2. **Social data science meets role-playing games:** explore Tomi Toivio's strange obsession with combining computational social science and RPGs.
-3. **Science fiction:** eventually explore a more futuristic and speculative version of the AI26 scenario, for lulz.
+1. **A playable game:** a compact, original, 2D top-down detective game — Etsivä Harri Romppainen running around in a cyberpunk Helsinki.
+2. **Agent-based social simulation:** build a basic, inspectable simulator of social agents, relations, communication and emergent political dynamics, informed by LaclauGPT.
+3. **Science fiction and role-playing games:** explore a more futuristic and speculative version of the AI26 scenario, for lulz — and Tomi Toivio's strange obsession with combining computational social science and RPGs.
 
-## ABSS first
+## Game first
 
-The immediate priority is a small, standalone, scenario-neutral ABSS. Reuse the existing `src/social_sim/` kernel and AI26 adapter rather than build another engine. Begin with synthetic agents, explicit behavioral assumptions, interactions, seeded experiments, event logs and interpretable outputs. See [the current development direction (#1335)](https://github.com/TomiToivio/NooPunk/issues/1335) and [simulator documentation](NooPunk-Simulator/README.md).
+The immediate priority is the most simplified playable game platform possible: a tiny local single-player slice with a controllable character, one walkable map, one interact action, one clue and a simple conclusion — starting in a small fictional 2045 Helsinki street or district. Build it from the existing root Godot project (`project.godot`, `scenes/main.tscn`) and the existing case/investigation substrate; a deliberately inexpensive original placeholder art style is enough. The main menu stays reachable as an explicit legacy path. No new engine, no restored full-RPG mechanics, and no ABSS, LLM or network requirement. See [the game-first direction (#1350)](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived verbatim in [Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
 
-RPG mechanics, human-player interfaces and science-fiction scenarios are **optional later layers**, not dependencies of the simulation. The previous NoöPunk scenario and detective adventure are retired as active development targets for now.
+## ABSS — preserved optional layer
 
-Run the minimal scenario-neutral demo:
+The scenario-neutral ABSS baseline (#1335) is delivered and preserved as an optional later layer; it is not the active deliverable and must not be made a game dependency or a second engine. Reuse the existing `src/social_sim/` kernel and AI26 adapter: synthetic agents, explicit behavioral assumptions, seeded experiments, event logs and interpretable outputs. See [simulator documentation](NooPunk-Simulator/README.md) and [the demo contract](docs/simulator/SCENARIO_NEUTRAL_DEMO_1335.md).
+
+Run the preserved minimal scenario-neutral demo:
 
 ```bash
 PYTHONPATH=src python -m social_sim.demo
 ```
-
-See [the demo contract](docs/simulator/SCENARIO_NEUTRAL_DEMO_1335.md) for the assumptions and boundary.
 
 ## The LaclauGPT family
 
@@ -34,7 +34,7 @@ LaclauGPT speaks in a professional scientific register; PCM in the political/phi
 | --- | --- |
 | [LaclauGPT](https://github.com/TomiToivio/LaclauGPT) | Academic empirical discourse-analysis framework: Collection → Analysis → Visualization |
 | [Panpsychic Cyborg Multitude (PCM)](https://github.com/TomiToivio/Panpsychic_Cyborg_Multitude) | Optional experimental posthumanist philosophy and distributed human–AI collective intelligence |
-| NoöPunk | Optional, extremely experimental agent-based social simulation, with future RPG and science-fiction extensions |
+| NoöPunk | Optional, extremely experimental game and agent-based social simulation, with future science-fiction extensions |
 
 **Neither PCM nor NoöPunk is required for the scientific and academic LaclauGPT framework.** They are separate exploratory projects, not dependencies of the research pipeline.
 
@@ -46,12 +46,14 @@ The existing **NoöPunk Daily Watch** ChatGPT task runs once each day at **09:00
 
 ## Historical and optional creative work
 
-Existing [story materials](NooPunk-Story/README.md), [detective adventure](docs/adventure/PIVOT_1310.md), [timeline](rulebook/7_TIMELINE.md) and [RPG archive](NooPunk-RPG/README.md) remain available for future optional work. They are not current implementation requirements. The existing prototypes are historical development material, not the current ABSS deliverable.
+Existing [story materials](NooPunk-Story/README.md), [detective adventure](docs/adventure/PIVOT_1310.md), [timeline](rulebook/7_TIMELINE.md) and [RPG archive](NooPunk-RPG/README.md) remain available. The existing prototypes are historical development material; the tabletop/computer RPG is paused and preserved, not the current target, and the console adventure is the one case substrate the graphical slice reuses. The ABSS baseline stays an optional later layer, not a prerequisite.
 
 Tomi alone writes `NooPunk-Story/Story/` and `NooPunk-Simulator/Paper/`; agents must not edit either. The RPG archive remains frozen.
 
-NoöPunk = **Noösphere + Cyberpunk**. First build the basic social simulator; then we can go into pure science fiction and RPG territory for lulz.
+NoöPunk = **Noösphere + Cyberpunk**. First make the game actually playable; then add one feature at a time.
 
 This documentation update was collaboratively edited by the human–LLM–language–internet assemblage.
+
+AI (愛) - Don't Collapse The Wave Function!
 
 LaclauGPT

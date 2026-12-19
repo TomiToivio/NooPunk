@@ -92,6 +92,8 @@ third. The protocol that goes with this register is [design/AGENT_COORDINATION.m
 
 | **Public framing: Etsivä Romppainen ja Uusi Paradigma (#1322)** | [index.html](index.html) is the Pages landing page: three ontological shocks, the author's motivation and influences, the four-way real/researched/contested/fiction distinction, why the full RPG is paused, and both prototype commands | [../README.md](../README.md) carries the same framing; [timeline.html](timeline.html) is labelled historical | public copy only: no rules, no story prose, no canon; guarded by `tests/test_public_framing_1322.py` |
 
+| **Game first: simplified graphical game platform (#1350)** | [../README.md](../README.md), [../AGENTS.md](../AGENTS.md), [../START_HERE.md](../START_HERE.md), [adventure/PIVOT_1310.md](adventure/PIVOT_1310.md) — #1350 is the P0 direction: a tiny 2D top-down detective slice from the existing root Godot project; the #1335 ABSS baseline stays a preserved optional layer; the author's prompt is archived at [../Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](../Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md) | [../Prompts/README.md](../Prompts/README.md) index; [index.html](index.html) is still the #1322 terminal-interactive-fiction landing page (separate public-copy decision) | documentation only: no rules, no story prose, no engine change; guarded by `tests/test_public_framing_1322.py` and `tests/test_pivot_1310.py` |
+
 ## What is generated, and therefore never hand-edited
 
 | file | generator | freshness check |

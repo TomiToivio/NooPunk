@@ -1,6 +1,19 @@
-# START HERE: NoöPunk agent-based social simulation (#1335)
+# START HERE: NoöPunk game first (#1350)
 
-**CURRENT DIRECTION (2026-12-01, [#1335](https://github.com/TomiToivio/NooPunk/issues/1335)):** NoöPunk's active target is an **agent-based social simulation (ABSS) for LaclauGPT**. The detective adventure is an **optional** layer; the RPG stays archived. Older CWN/Godot instructions below are historical context, not implementation priority.
+**CURRENT DIRECTION (2026-12-19, [#1350](https://github.com/TomiToivio/NooPunk/issues/1350)):** NoöPunk's active target is the **game first** — the most simplified playable game platform, a tiny 2D top-down detective slice in a fictional 2045 Helsinki street or district, launched from the existing root Godot project (`project.godot`, `scenes/main.tscn`). The #1335 ABSS baseline, the #1310 detective console and the archived RPG stay preserved as optional or historical layers. Older ABSS-first, CWN and Godot instructions below are historical context, not implementation priority.
+
+- **The game-first issue:** [#1350](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived in [`Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md`](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
+- **One case substrate:** `src/console/`, `scripts/noopunk_case.py`, `src/rules/investigation.py` — never a second clue model, save format or runtime.
+- **Preserved ABSS baseline (optional layer, not a game dependency):** `PYTHONPATH=src python -m social_sim.demo --seed 7 --steps 10` (inventory: [`docs/simulator/ABSS_BASELINE_1335.md`](docs/simulator/ABSS_BASELINE_1335.md)); kernel `src/social_sim/kernel.py`, read-only AI26 adapter `src/social_sim/ai26.py`.
+- **Story / Paper / RPG boundaries:** `NooPunk-Story/Story/` and `NooPunk-Simulator/Paper/` are Tomi-only, agent READ ONLY; `NooPunk-RPG/` is PAUSED AND UNTOUCHABLE for agents.
+
+*This #1350 update was edited collaboratively by the human–LLM–language–internet assemblage (Tomi Toivio + LaclauGPT + Language + Internet). AI (愛) - Don't Collapse The Wave Function!*
+
+---
+
+# HISTORICAL START HERE: NoöPunk agent-based social simulation (#1335)
+
+**HISTORICAL DIRECTION (2026-12-01, [#1335](https://github.com/TomiToivio/NooPunk/issues/1335); superseded for priority by #1350):** NoöPunk's active target was an **agent-based social simulation (ABSS) for LaclauGPT**. The ABSS baseline is delivered and preserved as an optional later layer.
 
 - **Run the baseline simulation:** `PYTHONPATH=src python -m social_sim.demo --seed 7 --steps 10` (inventory: [`docs/simulator/ABSS_BASELINE_1335.md`](docs/simulator/ABSS_BASELINE_1335.md))
 - **The simulator kernel:** `src/social_sim/kernel.py`; the read-only AI26 adapter: `src/social_sim/ai26.py`
