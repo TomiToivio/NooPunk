@@ -105,3 +105,67 @@ func test_the_slice_scene_loads() -> void:
 	var script: Script = scene.get_script()
 	check(script != null, "the slice scene carries its controller script")
 	scene.free()
+
+
+# -- windowed playtest regressions (19 Dec 2026) ---------------------------------------------
+
+func _scene_in_tree() -> Node:
+	var packed: PackedScene = load(SCENE_PATH)
+	var scene: Node = packed.instantiate()
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	tree.root.add_child(scene)
+	return scene
+
+
+func test_the_goal_block_and_clue_strip_share_a_stacked_header() -> void:
+	var scene := _scene_in_tree()
+	var goal: Label = scene.get("goal_label")
+	var clue: Label = scene.get("clue_label")
+	var header := goal.get_parent()
+	check(header is VBoxContainer, "the goal and the clue strip sit in a stacked header")
+	check(clue.get_parent() == header, "the clue strip is a sibling of the goal inside that header")
+	check(goal.visible and clue.visible, "both the goal and the clue strip start visible")
+	scene.free()
+
+
+func test_the_launch_hud_names_the_movement_and_interact_keys() -> void:
+	var scene := _scene_in_tree()
+	var clue: Label = scene.get("clue_label")
+	check(clue.text.contains("WASD / arrows"), "the HUD names the movement keys")
+	check(clue.text.contains("E — interact"), "the HUD names the interact key")
+	scene.free()
+
+
+func test_the_prompt_hides_in_dialogue_and_on_the_ending() -> void:
+	var scene := _scene_in_tree()
+	var state: NooPunkCaseState = scene.get("state")
+	var prompt: Label = scene.get("prompt_label")
+	check(prompt.visible, "the prompt is visible in the street")
+	state.start_dialogue("noodle_vendor")
+	check(state.in_dialogue(), "the dialogue opens through the shared case model")
+	check(not prompt.visible, "the street prompt hides while the dialogue panel is open")
+	state.end_dialogue()
+	check(prompt.visible, "the street prompt returns when the dialogue closes")
+	state.add_clue("synthetic_receipt")
+	state.add_clue("vendor_statement")
+	check(state.finished, "both clues close the case")
+	check(not prompt.visible, "the street prompt hides under the ending overlay")
+	scene.free()
+
+
+func test_the_journal_is_readable_on_the_ending_screen() -> void:
+	var scene := _scene_in_tree()
+	var state: NooPunkCaseState = scene.get("state")
+	var journal: PanelContainer = scene.get("journal_panel")
+	var journal_text: Label = scene.get("journal_text")
+	var ending: ColorRect = scene.get("ending_panel")
+	state.add_clue("synthetic_receipt")
+	state.add_clue("vendor_statement")
+	check(state.finished and ending.visible, "the ending overlay is up")
+	check(ending.get_index() < journal.get_index(), "the journal is drawn after the ending overlay")
+	scene.call("_set_journal_visible", true)
+	check(journal.visible and journal_text.visible, "J opens the journal on the ending screen")
+	check(not ending.visible, "the ending overlay steps aside while the journal is open")
+	scene.call("_set_journal_visible", false)
+	check(not journal.visible and ending.visible, "closing the journal brings the ending back")
+	scene.free()
