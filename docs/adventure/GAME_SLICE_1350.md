@@ -64,6 +64,9 @@ godot --headless --path . --script res://tools/run_godot_tests.gd
 # the play loop without a renderer: both POIs, both clues, the ending
 godot --headless --path . --script res://tools/street_smoke.gd
 
+# the keyboard path: arrow keys move, E talks, E inspects, R restarts, a wall stops the player
+godot --headless --path . --fixed-fps 60 --script res://tools/street_keys.gd
+
 # the scene alone must print STREET_READY and no script error
 godot --headless --path . res://scenes/romppainen/street.tscn --quit-after 60
 ```
