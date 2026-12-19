@@ -105,3 +105,65 @@ func test_the_slice_scene_loads() -> void:
 	var script: Script = scene.get_script()
 	check(script != null, "the slice scene carries its controller script")
 	scene.free()
+
+
+## Put the slice scene in the live tree so _ready builds the HUD; the caller frees it.
+func _scene_in_tree() -> Node:
+	var packed: PackedScene = load(SCENE_PATH)
+	var scene: Node = packed.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(scene)
+	return scene
+
+
+## Regression for the windowed playtest of 19 Dec: the case goals wrapped to three lines and the
+## clue/keys strip was drawn over them. The two labels must be stacked by a container, not by
+## hard-coded y coordinates.
+func test_hud_stacks_the_goal_block_and_clue_strip() -> void:
+	var scene := _scene_in_tree()
+	var goal: Label = scene.get("goal_label")
+	var clue: Label = scene.get("clue_label")
+	check(goal != null and clue != null, "both HUD labels exist")
+	if goal != null and clue != null:
+		check(goal.get_parent() is VBoxContainer, "the goal label lives in a stacked container")
+		check(goal.get_parent() == clue.get_parent(), "the clue strip shares the goal's container")
+		check_eq(clue.get_index(), goal.get_index() + 1, "the clue strip is stacked right under the goals")
+	scene.free()
+
+
+## Regression for the windowed playtest of 19 Dec: J opened a journal underneath the ending
+## overlay, so the ending text covered it. Later siblings draw on top, so the journal must be
+## added after the overlay.
+func test_journal_draws_above_the_ending_overlay() -> void:
+	var scene := _scene_in_tree()
+	var journal: PanelContainer = scene.get("journal_panel")
+	var ending: ColorRect = scene.get("ending_panel")
+	check(journal != null and ending != null, "journal and ending panels exist")
+	if journal != null and ending != null:
+		check(journal.get_parent() == ending.get_parent(), "journal and ending share the HUD root")
+		check(journal.get_index() > ending.get_index(), "the journal is drawn after (above) the ending overlay")
+		var state: NooPunkCaseState = scene.get("state")
+		state.add_clue("synthetic_receipt")
+		state.add_clue("vendor_statement")
+		check(state.finished, "both clues still close the case")
+		check(ending.visible, "the ending overlay is shown when the case closes")
+		check(not journal.visible, "the journal starts closed")
+	scene.free()
+
+
+## The interaction prompt belongs to the street: it must not sit under the dialogue panel or
+## the ending overlay.
+func test_prompt_is_hidden_in_dialogue_and_at_the_ending() -> void:
+	var scene := _scene_in_tree()
+	var state: NooPunkCaseState = scene.get("state")
+	var prompt: Label = scene.get("prompt_label")
+	check(prompt != null, "the prompt label exists")
+	if prompt != null:
+		check(prompt.visible, "the prompt is visible while exploring")
+		state.start_dialogue("noodle_vendor")
+		check(not prompt.visible, "the prompt is hidden during dialogue")
+		state.end_dialogue()
+		check(prompt.visible, "the prompt returns after the dialogue")
+		state.add_clue("synthetic_receipt")
+		state.add_clue("vendor_statement")
+		check(not prompt.visible, "the prompt is hidden at the ending")
+	scene.free()

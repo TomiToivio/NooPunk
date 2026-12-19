@@ -4,6 +4,10 @@ extends SceneTree
 ## Loads every tests/godot/test_*.gd, runs its `test_*` methods and exits non-zero on failure.
 
 func _initialize() -> void:
+	# Let the main loop start before tests run: scenes that a test adds to the tree (to have
+	# `_ready` build their UI) only enter the tree after the first frame. Without this the
+	# engine defers `_ready` until after _initialize returns and such tests see unbuilt nodes.
+	await process_frame
 	var total_checks := 0
 	var failures: Array[String] = []
 	var tests_run := 0

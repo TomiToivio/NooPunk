@@ -202,9 +202,16 @@ func _build_interface() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(root)
-
-	goal_label = _make_label(root, Vector2(16.0, 12.0), 18, COLOUR_TEXT)
-	clue_label = _make_label(root, Vector2(16.0, 38.0), 14, COLOUR_DIM)
+	# The goal block and the clue/keys strip are stacked in a VBox so a long clue list can never
+	# overprint the strip (an overlap a windowed playtest caught on 19 Dec).
+	var header := VBoxContainer.new()
+	header.name = "Header"
+	header.position = Vector2(16.0, 12.0)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_theme_constant_override("separation", 4)
+	root.add_child(header)
+	goal_label = _make_label(header, Vector2.ZERO, 18, COLOUR_TEXT)
+	clue_label = _make_label(header, Vector2.ZERO, 14, COLOUR_DIM)
 	prompt_label = _make_label(root, Vector2(16.0, 640.0), 16, COLOUR_NEON_CYAN)
 
 	dialogue_panel = _make_panel(root, Rect2(160.0, 470.0, 960.0, 200.0))
@@ -213,13 +220,6 @@ func _build_interface() -> void:
 	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dialogue_panel.visible = false
 	dialogue_text.visible = false
-
-	journal_panel = _make_panel(root, Rect2(240.0, 120.0, 800.0, 480.0))
-	journal_text = _make_label(root, Vector2(260.0, 136.0), 15, COLOUR_TEXT)
-	journal_text.custom_minimum_size = Vector2(760.0, 450.0)
-	journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	journal_panel.visible = false
-	journal_text.visible = false
 
 	ending_panel = ColorRect.new()
 	ending_panel.color = Color(0.02, 0.02, 0.04, 0.92)
@@ -230,6 +230,15 @@ func _build_interface() -> void:
 	ending_text = _make_label(ending_panel, Vector2(120.0, 200.0), 18, COLOUR_TEXT)
 	ending_text.custom_minimum_size = Vector2(1040.0, 320.0)
 	ending_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	# Added after the ending overlay on purpose: the journal is a sibling of the overlay and the
+	# later sibling draws on top, so J stays readable on the ending screen (windowed playtest).
+	journal_panel = _make_panel(root, Rect2(240.0, 120.0, 800.0, 480.0))
+	journal_text = _make_label(root, Vector2(260.0, 136.0), 15, COLOUR_TEXT)
+	journal_text.custom_minimum_size = Vector2(760.0, 450.0)
+	journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	journal_panel.visible = false
+	journal_text.visible = false
 
 
 func _make_label(parent: Node, position: Vector2, size: int, colour: Color) -> Label:
@@ -351,9 +360,11 @@ func _handle_choice_keys(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	if state.finished:
+		prompt_label.visible = false
 		_show_ending()
 		return
 	ending_panel.visible = false
+	prompt_label.visible = not state.in_dialogue()
 	var required: Array = state.case_data.get("resolution", {}).get("requires_clues", [])
 	var goal_lines: Array[String] = []
 	for clue_id in required:
