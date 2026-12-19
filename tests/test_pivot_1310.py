@@ -27,11 +27,16 @@ class DocumentationTests(unittest.TestCase):
         for phrase in ("Etsivä Harri Romppainen", "interactive-fiction", "paused"):
             self.assertIn(phrase, text, phrase)
 
-    def test_the_readme_leads_with_abss_first(self):
+    def test_the_readme_leads_with_game_first(self):
         text = README.read_text(encoding="utf-8")
         head = "\n".join(text.splitlines()[:12])
-        self.assertIn("#1335", head, "the ABSS-first decision must be on the first screen")
-        self.assertIn("Agent-Based Social Simulation", head)
+        self.assertIn("#1350", head, "the game-first decision must be on the first screen")
+        self.assertIn("Game First", head)
+
+    def test_the_prompt_archive_holds_the_game_first_request(self):
+        entry = ROOT / "Prompts" / "19_12_2026_GAME_FIRST_PLATFORM_1350.md"
+        self.assertTrue(entry.is_file(), "a substantial author decision must be archived")
+        self.assertIn("#1350", entry.read_text(encoding="utf-8"))
 
     def test_agents_names_the_pivot_before_the_older_directive(self):
         text = AGENTS.read_text(encoding="utf-8")

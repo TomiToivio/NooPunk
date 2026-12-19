@@ -26,15 +26,20 @@ def first_screen(path: Path, *, lines: int = 60) -> str:
 
 
 class ReadmeFramingTests(unittest.TestCase):
-    """The author decision #1335 supersedes the story-first README framing."""
+    """The author decision #1350 supersedes the #1335 ABSS-first README framing."""
 
     def setUp(self) -> None:
         self.text = README.read_text(encoding="utf-8")
         self.head = first_screen(README)
 
-    def test_the_title_is_abss_first(self):
-        self.assertEqual(self.text.splitlines()[0], "# NoöPunk — Agent-Based Social Simulation")
-        self.assertIn("#1335", self.head)
+    def test_the_title_is_game_first(self):
+        self.assertEqual(self.text.splitlines()[0], "# NoöPunk — Game First")
+        self.assertIn("#1350", self.head)
+
+    def test_the_game_first_section_names_the_deliverable(self):
+        self.assertIn("## Game first", self.text)
+        self.assertIn("existing root Godot project", self.text)
+        self.assertIn("legacy path", self.text)
 
     def test_noopunk_is_an_optional_experimental_component(self):
         self.assertIn("optional agent-based social simulation", self.text)
@@ -43,10 +48,10 @@ class ReadmeFramingTests(unittest.TestCase):
 
     def test_the_three_goals_are_named(self):
         for phrase in ("agent-based social simulation", "role-playing games", "science fiction"):
-            self.assertIn(phrase, self.text, phrase)
+            self.assertIn(phrase, self.text.lower(), phrase)
 
-    def test_abss_is_the_immediate_priority(self):
-        self.assertIn("## ABSS first", self.text)
+    def test_abss_is_a_preserved_optional_layer(self):
+        self.assertIn("## ABSS — preserved optional layer", self.text)
         self.assertIn("scenario-neutral", self.text)
         self.assertIn("synthetic agents", self.text)
         self.assertIn("seeded experiments", self.text)
@@ -77,9 +82,14 @@ class ReadmeFramingTests(unittest.TestCase):
         self.assertIn("RPG archive remains frozen", self.text)
         self.assertIn("historical development material", self.text)
 
-    def test_the_old_scenario_is_not_the_active_target(self):
-        self.assertIn("retired as active development targets", self.text)
-        self.assertIn("optional later layers", self.text)
+    def test_abss_is_not_made_a_game_dependency(self):
+        self.assertIn("must not be made a game dependency", self.text)
+        self.assertIn("optional later layer", self.text)
+
+    def test_the_author_prompt_is_archived(self):
+        entry = ROOT / "Prompts" / "19_12_2026_GAME_FIRST_PLATFORM_1350.md"
+        self.assertTrue(entry.is_file(), "the #1350 author prompt must be archived")
+        self.assertIn("#1350", entry.read_text(encoding="utf-8"))
 
 
 class PagesFramingTests(unittest.TestCase):

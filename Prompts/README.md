@@ -22,6 +22,7 @@ Newest first. Each entry is the author's own text, verbatim; metadata is archiva
 
 | file | issue | subject |
 |---|---|---|
+| [19_12_2026_GAME_FIRST_PLATFORM_1350.md](19_12_2026_GAME_FIRST_PLATFORM_1350.md) | #1350 | Game first: a tiny graphical game platform before the optional layers |
 | [07_11_2026_SIMULATOR_FIRST_STRATEGIC_RESET.md](07_11_2026_SIMULATOR_FIRST_STRATEGIC_RESET.md) | #1286 | Strategic reset: the LaclauGPT simulator first, the RPG frozen |
 | [07_11_2026_HELSINKI_2045_SCENARIO.md](07_11_2026_HELSINKI_2045_SCENARIO.md) | #1301 | 2045 Helsinki: Europol noir, three mainstream paradigm shifts, player freedom |
 | [07_11_2026_TAG_FAMILIES_AND_GRAPHS.md](07_11_2026_TAG_FAMILIES_AND_GRAPHS.md) | #1283 | The five tag families, the four graphs and the CWN chassis |

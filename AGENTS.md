@@ -6,7 +6,7 @@
 - **NoöPunk:** **Noösphere + Cyberpunk**. Agent-based social-data-science simulation, future computer and tabletop RPG layers, speculative scenarios, science-fiction storytelling, cyberpunk genre/subculture/lifestyle. Its voice is **idealist cyberpunk**: speculative reality-slippage and PKD-like unease, openly left-wing and accelerationist, while emphatically optimistic, humane, imaginative and funny. Distinguish evidence, interpretation, hypothesis, rumor, fictional canon and simulation outputs. Humor must never become a substitute for sources.
 - **LaclauGPT:** sober academic, scientific, professional prose, with data stewardship, traceable sources, publication and research integrity.
 
-**Current implementation scope is unchanged:** [#1335](https://github.com/TomiToivio/NooPunk/issues/1335) remains the highest-priority ABSS-first directive for actual code. The game, story and tabletop directions are optional future layers, not authorization to edit protected/human-only manuscript paths or revive frozen engines. If the directives below conflict on *implementation*, follow #1335 and preserve the existing hard no-touch paths. This new directive governs project identity, watch coordination and writing voice.
+**Current implementation scope (2026-12-19):** [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) is the highest-priority **game-first** directive for actual code. NoöPunk first builds the most simplified playable game platform: a tiny 2D top-down detective slice, starting from the existing root Godot project, with the old menu preserved as an explicit legacy path. The #1335 ABSS baseline, the #1310 detective console and the paused RPG archives remain preserved optional layers; this is not authorization to edit protected/human-only manuscript paths or revive frozen RPG engines. If the directives below conflict on *implementation*, follow #1350 and preserve the existing hard no-touch paths. This #1343 directive governs project identity, watch coordination and writing voice.
 
 ## NoöPunk Daily Watch, reciprocal intelligence and report protocol
 
@@ -88,17 +88,34 @@ Full policy: [docs/RESEARCH_PRACTICE_AND_ATTRIBUTION.md](https://github.com/Tomi
 
 LaclauGPT
 
-# CURRENT AUTHOR DIRECTIVE: ABSS FIRST (#1335; 2026-12-01)
+# CURRENT AUTHOR DIRECTIVE: GAME FIRST (#1350; 2026-12-19)
 
-**This supersedes all conflicting prior project priorities below.** NoöPunk is LaclauGPT's extremely experimental, optional agent-based social simulation (ABSS) component. First extend the existing standalone `src/social_sim/` kernel and adapter toward a simple, reproducible, scenario-neutral ABSS; don't create parallel engines. Science-fiction scenarios, detective adventures and RPG/player interfaces are deferred optional layers. Prior story-first and scenario-first directives are historical, not active implementation mandates. See [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
+**This supersedes the #1335 ABSS-first ordering and all conflicting prior project priorities below for implementation order.**
+
+> First make the most simplified game platform possible, i.e. a Blade Runner-like detective running around in a cyberpunk world. Something like Deadeye Deepfake Simulacrum.
+
+**The P0 deliverable is a tiny graphical game that runs.** Start with Etsivä Harri Romppainen in a small fictional 2045 Helsinki street or district: a local single-player slice with a controllable character, readable camera, keyboard movement, collision and one walkable map; one or two points of interest, one interact action and short UI feedback; one noncanonical synthetic development case with a clue, a simple conclusion/end state and a restart path. Deliberately inexpensive original placeholder art is enough. Do not clone the reference games or copy their assets, text, levels, music or proprietary mechanics — original NoöPunk characters, maps, style, UI and dialogue only.
+
+- **One front end, one case contract.** Prefer the existing root Godot project (`project.godot`, `scenes/main.tscn`) if it can be stripped to a small independent scene without inheriting the full RPG rules. Extend the existing case/investigation substrate (`src/console/`, `scripts/noopunk_case.py`, `src/rules/investigation.py`); never implement a second clue model, save format or runtime. The main menu stays an explicit legacy path.
+- **Preserved, not deleted.** #1335's `src/social_sim/` ABSS core stays intact as an optional later layer — do not fork it, make it a game dependency, or move research data into NoöPunk. #1348/#1349 simulation and tabletop design stay longer-term trackers, not sprint gates.
+- **Explicitly deferred:** full RPG/tabletop rules and CWN/SWN parity, leveling, inventory/economy, combat, detailed hacking, PSI, full ABSS integration, procedural city/population, LLM agents, live API or research-data integration, multiplayer, multiple frontends, large maps, custom engines, fancy assets, lore encyclopedias and canonical story writing. The game must work completely offline with invented data.
+- **Still binding below:** the anti-duplication gate, the design workflow, the prompt archive rule at the very top of this file, and every author-only/frozen-path restriction — `NooPunk-RPG/` is frozen, `NooPunk-Story/Story/` and `NooPunk-Simulator/Paper/` are Tomi-only. Never change tests merely to conceal regressions; use reviewed issue-specific PRs. See [#1350](https://github.com/TomiToivio/NooPunk/issues/1350).
+
+*This #1350 directive section was edited collaboratively by the human–LLM–language–internet assemblage (Tomi Toivio + LaclauGPT + Language + Internet). AI (愛) - Don't Collapse The Wave Function!*
+
+---
+
+# HISTORICAL AUTHOR DIRECTIVE: ABSS FIRST (#1335; 2026-12-01) — SUPERSEDED FOR PRIORITY BY #1350
+
+**Superseded as the priority order by #1350 (2026-12-19); the ABSS baseline it commissioned remains delivered, tested and preserved as an optional layer.** NoöPunk is LaclauGPT's extremely experimental, optional agent-based social simulation (ABSS) component. The existing standalone `src/social_sim/` kernel and adapter provide a simple, reproducible, scenario-neutral ABSS; don't create parallel engines. Science-fiction scenarios, detective adventures and RPG/player interfaces are optional layers. See [#1335](https://github.com/TomiToivio/NooPunk/issues/1335).
 
 Neither PCM nor NoöPunk is needed for the academic LaclauGPT pipeline. Keep empirical evidence, inferred categories, synthetic agents, model assumptions, and fictional outcomes separate. Preserve every author-only and frozen-path restriction below, the anti-duplication gate, and the prompt archive rule. Do not silently reactivate RPG work or change Tomi's manuscripts.
 
 ---
 
-# CURRENT PRODUCT DIRECTION: ETSIVÄ ROMPPAINEN DETECTIVE ADVENTURE (#1310; 2026-11-07)
+# PRODUCT DIRECTION: ETSIVÄ ROMPPAINEN DETECTIVE ADVENTURE (#1310; 2026-11-07; priority superseded by #1350)
 
-**This directive supersedes conflicting old full-RPG, simulator-first, and sole-tracker instructions in this file.** The **playable NoöPunk game is a small cyberpunk detective interactive-fiction adventure**, not a full RPG. `NooPunk-Simulator/` hosts the game, while the LaclauGPT social model is optional background research. `NooPunk-Story/` is Tomi's interactive script and possible novel.
+**This directive superseded conflicting old full-RPG, simulator-first, and sole-tracker instructions in this file; [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) (2026-12-19) now sets the implementation order and adds the tiny graphical 2D top-down front end.** The **playable NoöPunk game is a small cyberpunk detective adventure**, not a full RPG. `NooPunk-Simulator/` hosts the game, while the LaclauGPT social model is optional background research. `NooPunk-Story/` is Tomi's interactive script and possible novel.
 
 **HARD NO-TOUCH:** Agents MUST NOT write, refactor, delete, rename, move or format **any file** under `NooPunk-RPG/`, `NooPunk-Story/Story/` or `NooPunk-Simulator/Paper/`. Tomi alone writes the latter two source directories. Do not restart CWN mechanics or require RPG compatibility. Work in small playable-investigation increments; no bulk LaclauGPT imports, universal game rules, mandatory political simulator or hacking engine. See [#1310](https://github.com/TomiToivio/NooPunk/issues/1310). Preserve old assets untouched as historical references.
 
@@ -110,9 +127,9 @@ Neither PCM nor NoöPunk is needed for the academic LaclauGPT pipeline. Keep emp
 
 ---
 
-# ACTIVE DEVELOPMENT DIRECTIVE (#1310, 2026-11-07): ROMPPAINEN DETECTIVE ADVENTURE
+# DEVELOPMENT DIRECTIVE (#1310, 2026-11-07): ROMPPAINEN DETECTIVE ADVENTURE (priority superseded by #1350)
 
-**This supersedes the simulator-first directive below wherever the two disagree.** Read
+**This superseded the simulator-first directive below wherever the two disagreed; [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) is the current game-first priority.** Read
 [`docs/adventure/PIVOT_1310.md`](docs/adventure/PIVOT_1310.md) before starting any game work.
 
 **The product:** an old-fashioned **detective interactive-fiction adventure** in cyberpunk Helsinki, with **Etsivä Harri
