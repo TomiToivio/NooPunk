@@ -1,0 +1,85 @@
+# Playable platform slice — runbook (#1350)
+
+The first playable NoöPunk game platform: a small top-down cyberpunk street in a fictional 2045
+Helsinki, with **Etsivä Harri Romppainen** as a visible, controllable character. Walk, talk to one
+invented vendor, inspect one dumpster, collect two clues and close one tiny case.
+
+**Everything in the case is a synthetic development fixture, not canon.** The case file says so in data
+(`development_fixture: true`, `canon: false`); the detective's real first case is Tomi's to write. No
+author prose, no research data, no LLM, no network — the slice runs completely offline.
+
+## Run it
+
+Requires Godot **4.7.2** (the version CI pins and tests) or newer, and this repository:
+
+```bash
+godot --path .
+```
+
+The project launches directly into the slice (`run/main_scene` = `res://scenes/romppainen/street.tscn`).
+The older title menu still exists at `res://scenes/main.tscn`:
+
+```bash
+godot --path . res://scenes/main.tscn
+```
+
+## Controls
+
+| Key | Action |
+|---|---|
+| WASD / arrow keys | walk |
+| E | interact (talk / inspect) when the prompt names something in reach |
+| 1–9 | pick a dialogue choice |
+| J | journal (clues, notes, objective) |
+| F5 | save to `user://romppainen_street_save.json` |
+| F6 | load that save |
+| R | restart the case |
+| Esc | close the dialogue or the journal |
+
+## The tiny case
+
+- **Objective:** collect both leads — the receipt and the vendor's statement.
+- **Ilona, the night noodle vendor** (yellow square, mid-street): ask about the courier → a clue.
+- **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
+- With both clues the ending appears; **R** restarts.
+
+## How it is built (and what it does not add)
+
+- **One case model.** The slice instantiates `NooPunkCaseState` (`src/godot/case_state.gd`) — the same
+  engine the Lakkahaltia case and its tests already use — with the fixture's `case.json` and
+  `dialogue.json`. Clues, flags, journal, endings and the save format are the existing ones; the slice
+  adds **no second clue model, save format or engine**.
+- **Presentation only.** `scenes/romppainen/street.gd` draws the street from rectangles, moves a
+  `CharacterBody2D` with the project's existing `move_*` input actions, and calls into the case state.
+- **Original art by construction.** Buildings, neon signage and characters are coloured rectangles with
+  invented Finnish shop names (`NUUDELIT 24H`, `AVOIN`, `SÄHKÖINEN UNI`). No third-party asset, no
+  reference-game art, text or music.
+
+## Test it
+
+```bash
+# the whole Godot suite (includes tests/godot/test_romppainen_street.gd)
+godot --headless --path . --script res://tools/run_godot_tests.gd
+
+# the play loop without a renderer: both POIs, both clues, the ending
+godot --headless --path . --script res://tools/street_smoke.gd
+
+# the scene alone must print STREET_READY and no script error
+godot --headless --path . res://scenes/romppainen/street.tscn --quit-after 60
+```
+
+`tools/godot_smoke.sh` runs the same checks in CI. The play smoke drives the scene's own `_interact()`
+so it exercises the code path an `E` press reaches.
+
+## Deferred on purpose (#1350)
+
+Full RPG and tabletop rules, CWN/SWN parity, leveling, inventory/economy, combat, detailed hacking, PSI,
+ABSS integration, procedural city or population, LLM agents, live APIs, multiplayer, multiple frontends,
+large maps, a custom engine and polished assets. The next increment comes from playtesting: pick one
+feature, add it, play again.
+
+## Known limits
+
+- Placeholder art only; no audio.
+- One map, one NPC, one object, one ending.
+- The save is a development convenience, not a product feature.

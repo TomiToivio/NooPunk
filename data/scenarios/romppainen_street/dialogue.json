@@ -1,0 +1,25 @@
+{
+  "noodle_vendor": {
+    "start": "open",
+    "nodes": {
+      "open": {
+        "speaker": "Ilona",
+        "text": "Noodles at this hour? You look like a man who has been standing in the rain for a reason, detective.",
+        "effects": [{ "flag": "met_vendor" }],
+        "choices": [
+          {
+            "text": "Ask whether she saw anyone leave the alley",
+            "next": "courier",
+            "effects": [{ "clue": "vendor_statement" }]
+          },
+          { "text": "Say nothing and step back", "next": null }
+        ]
+      },
+      "courier": {
+        "speaker": "Ilona",
+        "text": "A courier, 03:05, no face worth remembering but the jacket was the colour of a warning light. Buy a bowl and I might remember more.",
+        "choices": [{ "text": "Thank her", "next": null }]
+      }
+    }
+  }
+}
