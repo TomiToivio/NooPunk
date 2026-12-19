@@ -10,7 +10,17 @@ It has three goals:
 
 ## Game first
 
-The immediate priority is the most simplified playable game platform possible: a tiny local single-player slice with a controllable character, one walkable map, one interact action, one clue and a simple conclusion — starting in a small fictional 2045 Helsinki street or district. Build it from the existing root Godot project (`project.godot`, `scenes/main.tscn`) and the existing case/investigation substrate; a deliberately inexpensive original placeholder art style is enough. The main menu stays reachable as an explicit legacy path. No new engine, no restored full-RPG mechanics, and no ABSS, LLM or network requirement. See [the game-first direction (#1350)](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived verbatim in [Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
+The immediate priority is the most simplified playable game platform possible: a tiny local single-player slice with a controllable character, one walkable map, one interact action, one clue and a simple conclusion — starting in a small fictional 2045 Helsinki street or district.
+
+Run it from a checkout with Godot 4.7.2 or newer:
+
+```bash
+godot --path .
+```
+
+That launches directly into the street slice (`scenes/romppainen/street.tscn`). The old title menu stays reachable as an explicit legacy path at `godot --path . res://scenes/main.tscn`; controls, the case and the tests are in [the slice runbook](docs/adventure/GAME_SLICE_1350.md).
+
+Built on the existing root Godot project and the existing case substrate (`NooPunkCaseState`), with a deliberately inexpensive original placeholder art style. No new engine, no restored full-RPG mechanics, and no ABSS, LLM or network requirement. See [the game-first direction (#1350)](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived verbatim in [Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
 
 ## ABSS — preserved optional layer
 
