@@ -1,0 +1,36 @@
+{
+  "contract": "laclau-public-aggregate",
+  "contract_version": 1,
+  "generated_by": "synthetic example for the #1348 interface tests (NOT a LaclauGPT export)",
+  "scope": {
+    "dataset": "synthetic-example-1348",
+    "cohort": "invented",
+    "note": "no corpus record, no person; pre-review fixture"
+  },
+  "permission": {
+    "public_safe": true,
+    "reviewed_by": "example fixture"
+  },
+  "signifier": {
+    "id": "signifier.ai",
+    "label": "AI"
+  },
+  "actors": [
+    {"id": "actor.union", "label": "Transit Union", "kind": "organization"},
+    {"id": "actor.chamber", "label": "Harbour Chamber", "kind": "organization"},
+    {"id": "actor.driver", "label": "night tram driver", "kind": "individual"}
+  ],
+  "demands": [
+    {"id": "demand.jobs", "label": "jobs"},
+    {"id": "demand.growth", "label": "growth"}
+  ],
+  "links": [
+    {"actor": "actor.union", "signifier": "signifier.ai", "demand": "demand.jobs", "count": 14},
+    {"actor": "actor.driver", "signifier": "signifier.ai", "demand": "demand.jobs", "count": 6},
+    {"actor": "actor.chamber", "signifier": "signifier.ai", "demand": "demand.growth", "count": 9}
+  ],
+  "provenance": {
+    "origin": "synthesized",
+    "note": "invented example; not an observation"
+  }
+}
