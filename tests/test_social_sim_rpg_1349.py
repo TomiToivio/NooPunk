@@ -166,5 +166,54 @@ class EncounterTests(unittest.TestCase):
             self.assertIn("rounds", data)
 
 
+    def test_completed_world_needs_no_roll(self):
+        record = self._record(4)
+        state = start_encounter(record)
+        self.assertTrue(state.finished)
+        with self.assertRaises(ValueError):
+            play_turn(state, SAMPLE_CHARACTERS["detective"], "wait")
+        self.assertEqual(state.round, 0)
+        self.assertEqual(play_encounter(record, SAMPLE_CHARACTERS["detective"], [])["outcome"],
+                         "shared-meaning")
+
+    def test_reject_invalid_world(self):
+        record = self._record()
+        for invalid in (["jobs", "jobs"], ["unknown"], "jobs"):
+            record["summary"]["demands_in_chain"] = invalid
+            with self.assertRaises(ValueError):
+                start_encounter(record)
+        record = self._record()
+        record["social_ties"][0]["source"] = "unknown"
+        with self.assertRaises(ValueError):
+            start_encounter(record)
+
+    def test_investigation_reads_synthetic_tie_without_linking(self):
+        state = start_encounter(self._record())
+        entry = play_turn(state, SAMPLE_CHARACTERS["detective"], "investigate")
+        self.assertEqual(entry["check"]["total"], 6 + 1 + 2)
+        self.assertEqual(entry["check"]["difficulty"], 8)
+        self.assertEqual(state.clues, ["org.labour (jobs) opposition a.founder (growth)"])
+        self.assertEqual(state.chain, state.starting_chain)
+
+    def test_interactive_resume_matches_full_replay(self):
+        from unittest.mock import patch
+        from social_sim.rpg_encounter import main
+
+        with tempfile.TemporaryDirectory() as tmp:
+            save, out = Path(tmp) / "save.json", Path(tmp) / "out.json"
+            with patch("builtins.input", side_effect=["oops", "investigate", "done"]):
+                main(["--interactive", "--character", "researcher", "--save", str(save)])
+            self.assertEqual(load_state(save).round, 1)
+            main(["--resume", str(save), "--script", "wait,talk:security", "--output", str(out)])
+            expected = play_encounter(self._record(), SAMPLE_CHARACTERS["researcher"],
+                                      ["investigate", "wait", "talk:security"])
+            self.assertEqual(json.loads(out.read_text()), expected)
+            payload = json.loads(save.read_text())
+            payload["encounter_version"] = 999
+            save.write_text(json.dumps(payload))
+            with self.assertRaises(ValueError):
+                load_state(save)
+
+
 if __name__ == "__main__":
     unittest.main()
