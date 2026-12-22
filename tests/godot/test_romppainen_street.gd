@@ -107,63 +107,65 @@ func test_the_slice_scene_loads() -> void:
 	scene.free()
 
 
-## Put the slice scene in the live tree so _ready builds the HUD; the caller frees it.
+# -- windowed playtest regressions (19 Dec 2026) ---------------------------------------------
+
 func _scene_in_tree() -> Node:
 	var packed: PackedScene = load(SCENE_PATH)
 	var scene: Node = packed.instantiate()
-	(Engine.get_main_loop() as SceneTree).root.add_child(scene)
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	tree.root.add_child(scene)
 	return scene
 
 
-## Regression for the windowed playtest of 19 Dec: the case goals wrapped to three lines and the
-## clue/keys strip was drawn over them. The two labels must be stacked by a container, not by
-## hard-coded y coordinates.
-func test_hud_stacks_the_goal_block_and_clue_strip() -> void:
+func test_the_goal_block_and_clue_strip_share_a_stacked_header() -> void:
 	var scene := _scene_in_tree()
 	var goal: Label = scene.get("goal_label")
 	var clue: Label = scene.get("clue_label")
-	check(goal != null and clue != null, "both HUD labels exist")
-	if goal != null and clue != null:
-		check(goal.get_parent() is VBoxContainer, "the goal label lives in a stacked container")
-		check(goal.get_parent() == clue.get_parent(), "the clue strip shares the goal's container")
-		check_eq(clue.get_index(), goal.get_index() + 1, "the clue strip is stacked right under the goals")
+	var header := goal.get_parent()
+	check(header is VBoxContainer, "the goal and the clue strip sit in a stacked header")
+	check(clue.get_parent() == header, "the clue strip is a sibling of the goal inside that header")
+	check(goal.visible and clue.visible, "both the goal and the clue strip start visible")
 	scene.free()
 
 
-## Regression for the windowed playtest of 19 Dec: J opened a journal underneath the ending
-## overlay, so the ending text covered it. Later siblings draw on top, so the journal must be
-## added after the overlay.
-func test_journal_draws_above_the_ending_overlay() -> void:
+func test_the_launch_hud_names_the_movement_and_interact_keys() -> void:
 	var scene := _scene_in_tree()
-	var journal: PanelContainer = scene.get("journal_panel")
-	var ending: ColorRect = scene.get("ending_panel")
-	check(journal != null and ending != null, "journal and ending panels exist")
-	if journal != null and ending != null:
-		check(journal.get_parent() == ending.get_parent(), "journal and ending share the HUD root")
-		check(journal.get_index() > ending.get_index(), "the journal is drawn after (above) the ending overlay")
-		var state: NooPunkCaseState = scene.get("state")
-		state.add_clue("synthetic_receipt")
-		state.add_clue("vendor_statement")
-		check(state.finished, "both clues still close the case")
-		check(ending.visible, "the ending overlay is shown when the case closes")
-		check(not journal.visible, "the journal starts closed")
+	var clue: Label = scene.get("clue_label")
+	check(clue.text.contains("WASD / arrows"), "the HUD names the movement keys")
+	check(clue.text.contains("E — interact"), "the HUD names the interact key")
 	scene.free()
 
 
-## The interaction prompt belongs to the street: it must not sit under the dialogue panel or
-## the ending overlay.
-func test_prompt_is_hidden_in_dialogue_and_at_the_ending() -> void:
+func test_the_prompt_hides_in_dialogue_and_on_the_ending() -> void:
 	var scene := _scene_in_tree()
 	var state: NooPunkCaseState = scene.get("state")
 	var prompt: Label = scene.get("prompt_label")
-	check(prompt != null, "the prompt label exists")
-	if prompt != null:
-		check(prompt.visible, "the prompt is visible while exploring")
-		state.start_dialogue("noodle_vendor")
-		check(not prompt.visible, "the prompt is hidden during dialogue")
-		state.end_dialogue()
-		check(prompt.visible, "the prompt returns after the dialogue")
-		state.add_clue("synthetic_receipt")
-		state.add_clue("vendor_statement")
-		check(not prompt.visible, "the prompt is hidden at the ending")
+	check(prompt.visible, "the prompt is visible in the street")
+	state.start_dialogue("noodle_vendor")
+	check(state.in_dialogue(), "the dialogue opens through the shared case model")
+	check(not prompt.visible, "the street prompt hides while the dialogue panel is open")
+	state.end_dialogue()
+	check(prompt.visible, "the street prompt returns when the dialogue closes")
+	state.add_clue("synthetic_receipt")
+	state.add_clue("vendor_statement")
+	check(state.finished, "both clues close the case")
+	check(not prompt.visible, "the street prompt hides under the ending overlay")
+	scene.free()
+
+
+func test_the_journal_is_readable_on_the_ending_screen() -> void:
+	var scene := _scene_in_tree()
+	var state: NooPunkCaseState = scene.get("state")
+	var journal: PanelContainer = scene.get("journal_panel")
+	var journal_text: Label = scene.get("journal_text")
+	var ending: ColorRect = scene.get("ending_panel")
+	state.add_clue("synthetic_receipt")
+	state.add_clue("vendor_statement")
+	check(state.finished and ending.visible, "the ending overlay is up")
+	check(ending.get_index() < journal.get_index(), "the journal is drawn after the ending overlay")
+	scene.call("_set_journal_visible", true)
+	check(journal.visible and journal_text.visible, "J opens the journal on the ending screen")
+	check(not ending.visible, "the ending overlay steps aside while the journal is open")
+	scene.call("_set_journal_visible", false)
+	check(not journal.visible and ending.visible, "closing the journal brings the ending back")
 	scene.free()

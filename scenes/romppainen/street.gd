@@ -202,13 +202,14 @@ func _build_interface() -> void:
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.add_child(root)
-	# The goal block and the clue/keys strip are stacked in a VBox so a long clue list can never
-	# overprint the strip (an overlap a windowed playtest caught on 19 Dec).
+
+	# The goal block wraps to three lines at 1280x720, so the goal and the clue/keys strip
+	# share one VBox instead of fixed y coordinates (they overlapped in the 19 Dec playtest).
 	var header := VBoxContainer.new()
 	header.name = "Header"
 	header.position = Vector2(16.0, 12.0)
-	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.add_theme_constant_override("separation", 4)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(header)
 	goal_label = _make_label(header, Vector2.ZERO, 18, COLOUR_TEXT)
 	clue_label = _make_label(header, Vector2.ZERO, 14, COLOUR_DIM)
@@ -231,8 +232,8 @@ func _build_interface() -> void:
 	ending_text.custom_minimum_size = Vector2(1040.0, 320.0)
 	ending_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-	# Added after the ending overlay on purpose: the journal is a sibling of the overlay and the
-	# later sibling draws on top, so J stays readable on the ending screen (windowed playtest).
+	# Built after the ending overlay so the journal is drawn above it and stays readable
+	# when J is pressed on the ending screen.
 	journal_panel = _make_panel(root, Rect2(240.0, 120.0, 800.0, 480.0))
 	journal_text = _make_label(root, Vector2(260.0, 136.0), 15, COLOUR_TEXT)
 	journal_text.custom_minimum_size = Vector2(760.0, 450.0)
@@ -270,6 +271,8 @@ func _physics_process(_delta: float) -> void:
 		player.velocity = Vector2.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if direction.is_zero_approx():
+		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	player.velocity = direction * SPEED
 	player.move_and_slide()
 
@@ -308,17 +311,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		_load()
 		return
 	if event.is_action_pressed("toggle_journal"):
-		journal_panel.visible = not journal_panel.visible
-		journal_text.visible = journal_panel.visible
-		if journal_panel.visible:
-			_fill_journal()
+		_set_journal_visible(not journal_panel.visible)
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if state.in_dialogue():
 			state.end_dialogue()
 		elif journal_panel.visible:
-			journal_panel.visible = false
-			journal_text.visible = false
+			_set_journal_visible(false)
 		return
 	if state.finished:
 		return
@@ -360,7 +359,6 @@ func _handle_choice_keys(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	if state.finished:
-		prompt_label.visible = false
 		_show_ending()
 		return
 	ending_panel.visible = false
@@ -371,7 +369,7 @@ func _refresh() -> void:
 		var mark := "✓" if state.has_clue(str(clue_id)) else "·"
 		goal_lines.append("%s %s" % [mark, state.clue_label(str(clue_id))])
 	goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
-	clue_label.text = "Clues: %d/%d · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
+	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
 
 	if state.in_dialogue():
 		var choices: Array = state.available_choices()
@@ -394,10 +392,24 @@ func _refresh() -> void:
 func _show_ending() -> void:
 	dialogue_panel.visible = false
 	dialogue_text.visible = false
+	journal_panel.visible = false
+	journal_text.visible = false
+	prompt_label.visible = false
 	ending_panel.visible = true
 	var prose := state.ending_prose(state.chosen_ending)
 	var label := state.ending_label(state.chosen_ending)
 	ending_text.text = "%s\n\n%s\n\nR — restart the case" % [label, prose]
+
+
+func _set_journal_visible(is_visible: bool) -> void:
+	journal_panel.visible = is_visible
+	journal_text.visible = is_visible
+	if is_visible:
+		_fill_journal()
+	# On the ending screen the ending overlay steps aside for the journal instead of letting
+	# ending prose peek out on both sides of the panel; closing the journal brings it back.
+	if state != null and state.finished:
+		ending_panel.visible = not is_visible
 
 
 func _fill_journal() -> void:

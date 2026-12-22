@@ -49,5 +49,8 @@ echo "ok: $(printf '%s' "$output" | grep -o 'WARD_READY.*' | head -1)"
 echo "== platform slice play smoke =="
 "$GODOT" --headless --path . --script res://tools/street_smoke.gd || exit 1
 
+echo "== platform slice keyboard play (arrow keys, walk, restart, collision) =="
+"$GODOT" --headless --path . --fixed-fps 60 --script res://tools/street_keys.gd || exit 1
+
 echo "== interaction smoke =="
 "$GODOT" --headless --path . --script res://tools/ward_integration.gd || exit 1

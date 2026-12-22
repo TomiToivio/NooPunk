@@ -43,6 +43,25 @@ godot --path . res://scenes/main.tscn
 - **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
 - With both clues the ending appears; **R** restarts.
 
+## Windowed playtest — 19 December 2026
+
+A windowed run on `f87c1d7` (Godot 4.7.2, 1280x720, arrow keys and WASD only) went from spawn through
+Ilona, the receipt, the ending and R restart. Where the player hesitated, and what changed here:
+
+- **At launch the HUD did not say how to move.** The clue strip listed only J/F5/F6/R, and its fixed
+  y coordinate drew it over the three-line goal block. The goal and strip now share a VBox; the strip
+  also names WASD / arrows, E, 1-9, J and R.
+- **In dialogue the street prompt stayed under the dialogue panel**, and nothing said a number key
+  answers. The prompt is hidden while a dialogue is open; the strip says `1–9 — choose`.
+- **On the ending the prompt stayed under the overlay**, and J opened the journal *behind* the
+  ending text. The prompt is hidden when the case is finished; the journal is drawn after the
+  ending overlay and the ending steps aside while the journal is open (Esc brings it back).
+- R restarted cleanly at spawn with an empty case; the natural next press after the ending was J to
+  re-read the journal, which now works.
+
+This was an agent's windowed run, not a person at the keyboard: the human playtest receipt is still
+open.
+
 ## How it is built (and what it does not add)
 
 - **One case model.** The slice instantiates `NooPunkCaseState` (`src/godot/case_state.gd`) — the same
@@ -63,6 +82,9 @@ godot --headless --path . --script res://tools/run_godot_tests.gd
 
 # the play loop without a renderer: both POIs, both clues, the ending
 godot --headless --path . --script res://tools/street_smoke.gd
+
+# the keyboard path: arrow keys move, E talks, E inspects, R restarts, a wall stops the player
+godot --headless --path . --fixed-fps 60 --script res://tools/street_keys.gd
 
 # the scene alone must print STREET_READY and no script error
 godot --headless --path . res://scenes/romppainen/street.tscn --quit-after 60

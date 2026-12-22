@@ -1,6 +1,6 @@
 # START HERE: NoöPunk game first (#1350)
 
-**CURRENT DIRECTION (2026-12-19, [#1350](https://github.com/TomiToivio/NooPunk/issues/1350)):** NoöPunk's active target is the **game first** — the most simplified playable game platform, a tiny 2D top-down detective slice in a fictional 2045 Helsinki street or district, launched from the existing root Godot project (`project.godot`, `scenes/main.tscn`). The #1335 ABSS baseline, the #1310 detective console and the archived RPG stay preserved as optional or historical layers. Older ABSS-first, CWN and Godot instructions below are historical context, not implementation priority.
+**CURRENT DIRECTION (2026-12-19, [#1350](https://github.com/TomiToivio/NooPunk/issues/1350)):** NoöPunk's active target is the **game first** — the most simplified playable game platform, a tiny 2D top-down detective slice in a fictional 2045 Helsinki street or district, launched from the existing root Godot project (`project.godot`; the playable slice is `scenes/romppainen/street.tscn`, and the title menu is a legacy path). The #1335 ABSS baseline, the #1310 detective console and the archived RPG stay preserved as optional or historical layers. Older ABSS-first, CWN and Godot instructions below are historical context, not implementation priority.
 
 - **The game-first issue:** [#1350](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived in [`Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md`](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
 - **One case substrate:** `src/console/`, `scripts/noopunk_case.py`, `src/rules/investigation.py` — never a second clue model, save format or runtime.
@@ -40,7 +40,7 @@
 
 - **Pinned baseline SHA:** `36092a56a7637145c805129511eb2b6b688f6ca0` (audited main snapshot; not a rollback instruction).
 - **Tabletop rules:** [`rulebook/00_INDEX.md`](rulebook/00_INDEX.md), with vanilla **Cities Without Number** as the primary mechanics and vanilla **Stars Without Number Revised** governing psionics. Use published STR/DEX/CON/INT/WIS/CHA, classes, character generation, checks, combat, hacking, equipment and progression. No NoöPunk-specific statistical modifications.
-- **Godot:** repository-root [`project.godot`](project.godot), startup `res://scenes/main.tscn`. Target **2D top-down turn-based** play, not a parallel action RPG.
+- **Godot:** repository-root [`project.godot`](project.godot), startup `res://scenes/romppainen/street.tscn`; the legacy title menu is `res://scenes/main.tscn`. Target **2D top-down turn-based** play, not a parallel action RPG.
 - **Source-of-truth implementation:** `godot/`, with `src/godot/` compatibility modules audited before consolidation. Existing lore, scenarios, alternate prototypes and history are retained for reference, not promoted into a second rules authority.
 - **Superseded:** `noopunk/game/project.godot`, `noopunk/rulebook/RULEBOOK.md` and custom seven-attribute/typed-tag systems. They remain on disk as archive/reference only.
 - **Scope exception:** independently authorized `strategy_game/` is not part of this Godot consolidation.
