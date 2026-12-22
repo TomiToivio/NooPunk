@@ -96,6 +96,8 @@ third. The protocol that goes with this register is [design/AGENT_COORDINATION.m
 
 | **The Discourse-Theoretical Knot as a cyberpunk strategy game (#1358)** | [simulator/KNOT_GAME_1358.md](simulator/KNOT_GAME_1358.md) — "Who owns the night shift?": six-turn rules, the shared event format, the theoretical mapping (Laclau, DeLanda, Deleuze & Guattari, Carpentier), the veto counterfactual and the replay; code in `src/social_sim/knot_game.py`, tests in `tests/test_issue_1358_knot_game.py` | the #1335 ABSS baseline and the #1350 detective game stay authoritative for their own subjects; this is a separate side experiment (synthetic only) | a small side experiment independent of the detective game (#1350 stays first) and of wider integration (#1355) |
 
+| **First LaclauGPT-compatible ABSS experiment (#1348)** | [simulator/DISCOURSE_EXPERIMENT_1348.md](simulator/DISCOURSE_EXPERIMENT_1348.md) — synthetic discourse/network experiment on the #1286 kernel: signifier `AI`, four demands, articulation/equivalence/contest rules, counterfactual variants, the public-safe `laclau-public-aggregate` v1 contract; code in `src/social_sim/discourse_experiment.py` + `laclau_interface.py`, tests in `tests/test_social_sim_discourse_1348.py` | the #1335 ABSS baseline and the #1350 detective game stay authoritative for their own subjects | bounded synthetic demonstration, not evidence |
+
 ## What is generated, and therefore never hand-edited
 
 | file | generator | freshness check |
