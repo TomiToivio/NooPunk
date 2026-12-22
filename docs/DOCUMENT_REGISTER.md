@@ -98,6 +98,8 @@ third. The protocol that goes with this register is [design/AGENT_COORDINATION.m
 
 | **First LaclauGPT-compatible ABSS experiment (#1348)** | [simulator/DISCOURSE_EXPERIMENT_1348.md](simulator/DISCOURSE_EXPERIMENT_1348.md) — synthetic discourse/network experiment on the #1286 kernel: signifier `AI`, four demands, articulation/equivalence/contest rules, counterfactual variants, the public-safe `laclau-public-aggregate` v1 contract; code in `src/social_sim/discourse_experiment.py` + `laclau_interface.py`, tests in `tests/test_social_sim_discourse_1348.py` | the #1335 ABSS baseline and the #1350 detective game stay authoritative for their own subjects | bounded synthetic demonstration, not evidence |
 
+| **NoöPunk RPG — minimum tabletop ruleset and digital encounter (#1349)** | [rpg/RPG_1349_PLAN.md](rpg/RPG_1349_PLAN.md) — decision inventory, rulebook plan, minimum 2d6 ruleset, three sample characters, the *Night Shift Committee* test encounter on the #1348 contract; code `src/social_sim/rpg_encounter.py`, tests `tests/test_social_sim_rpg_1349.py` | the #1350 game-first slice, #1335 ABSS core and #1348 experiment stay authoritative for their own subjects | optional RPG layer; synthetic and noncanonical; author decision on attributes open (#566) |
+
 ## What is generated, and therefore never hand-edited
 
 | file | generator | freshness check |
