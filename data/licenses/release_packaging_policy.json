@@ -1,225 +1,226 @@
 {
-  "$comment": "Machine-readable policy for the issue #231 release packaging guard. The guard (tools/release_packaging_guard.py) reads THIS file plus data/sources/game_system_rights.json, so the excluded-licence set has exactly one home (the ledger) and the packaging rules have exactly one home (here). Do not add a second exclusion list anywhere. Records PACKAGING RULES ONLY: no licence is selected by this file, no LICENSE/NOTICE file is created, and nothing here is a legal clearance.",
-  "format": "noopunk.licensing.release_packaging_policy",
-  "version": 1,
-  "issue": "https://github.com/TomiToivio/NooPunk/issues/231",
-  "parent_epic": "https://github.com/TomiToivio/NooPunk/issues/200",
-  "status": "guard-scaffold-author-decision-still-open",
-  "author_decision_open": true,
-  "source_of_truth": {
-    "rights_ledger": "data/sources/game_system_rights.json",
-    "licence_plan": "docs/licenses/ISSUE_200_LICENSE_AND_NOTICE_PLAN.md",
-    "release_gate": "docs/licenses/ISSUE_200_CC_RELEASE_GATE.md",
-    "quarantine_notice": "docs/licenses/ECLIPSE_PHASE_HOMEBREW.md"
+ "$comment": "Machine-readable policy for the issue #231 release packaging guard. The guard (tools/release_packaging_guard.py) reads THIS file plus data/sources/game_system_rights.json, so the excluded-licence set has exactly one home (the ledger) and the packaging rules have exactly one home (here). Do not add a second exclusion list anywhere. Records PACKAGING RULES ONLY: no licence is selected by this file, no LICENSE/NOTICE file is created, and nothing here is a legal clearance.",
+ "format": "noopunk.licensing.release_packaging_policy",
+ "version": 1,
+ "issue": "https://github.com/TomiToivio/NooPunk/issues/231",
+ "parent_epic": "https://github.com/TomiToivio/NooPunk/issues/200",
+ "status": "guard-scaffold-author-decision-still-open",
+ "author_decision_open": true,
+ "source_of_truth": {
+  "rights_ledger": "data/sources/game_system_rights.json",
+  "licence_plan": "docs/licenses/ISSUE_200_LICENSE_AND_NOTICE_PLAN.md",
+  "release_gate": "docs/licenses/ISSUE_200_CC_RELEASE_GATE.md",
+  "quarantine_notice": "docs/licenses/ECLIPSE_PHASE_HOMEBREW.md"
+ },
+ "$excluded_licence_decisions_note": "These are EXACT keys of the rights ledger's decision_vocabulary. The guard errors if any key here stops existing in the ledger (drift), and errors if any artifact class declares one of them. Do not rename them here without renaming them in the ledger.",
+ "excluded_licence_decisions": [
+  "verified-nc-sharealike",
+  "no-cc-grant-established",
+  "blocked-unverified",
+  "proprietary-out-of-scope"
+ ],
+ "$documented_mention_markers_note": "Excluded-licence names that legitimately appear in provenance/conscience prose. The guard reports these as an INVENTORY (warnings), never as errors: README.md and RULEBOOK.md state that the game contains NC-derived material, and the audit records name the licences they audit. Flagging those as failures would be a false positive.",
+ "documented_mention_markers": [
+  "CC BY-NC",
+  "BY-NC-SA",
+  "NonCommercial",
+  "Open Game License",
+  "OGL 1.0a",
+  "Product Identity"
+ ],
+ "quarantined_paths": [
+  {
+   "glob": "src/eclipse_phase_homebrew/**",
+   "reason": "EP2 homebrew prototype; CC BY-NC-SA-derived. Recorded in docs/licenses/ECLIPSE_PHASE_HOMEBREW.md."
   },
-  "$excluded_licence_decisions_note": "These are EXACT keys of the rights ledger's decision_vocabulary. The guard errors if any key here stops existing in the ledger (drift), and errors if any artifact class declares one of them. Do not rename them here without renaming them in the ledger.",
-  "excluded_licence_decisions": [
-    "verified-nc-sharealike",
-    "no-cc-grant-established",
-    "blocked-unverified",
-    "proprietary-out-of-scope"
-  ],
-  "$documented_mention_markers_note": "Excluded-licence names that legitimately appear in provenance/conscience prose. The guard reports these as an INVENTORY (warnings), never as errors: README.md and RULEBOOK.md state that the game contains NC-derived material, and the audit records name the licences they audit. Flagging those as failures would be a false positive.",
-  "documented_mention_markers": [
-    "CC BY-NC",
-    "BY-NC-SA",
-    "NonCommercial",
-    "Open Game License",
-    "OGL 1.0a",
-    "Product Identity"
-  ],
-  "quarantined_paths": [
-    {
-      "glob": "src/eclipse_phase_homebrew/**",
-      "reason": "EP2 homebrew prototype; CC BY-NC-SA-derived. Recorded in docs/licenses/ECLIPSE_PHASE_HOMEBREW.md."
-    },
-    {
-      "glob": "src/concordia_runtime/ep2_*.py",
-      "reason": "Concordia adapters for the same EP2 prototype; same NC-derived boundary."
-    },
-    {
-      "glob": "scripts/ep2_*.py",
-      "reason": "EP2 smoke scripts for the same prototype; same NC-derived boundary."
-    },
-    {
-      "glob": "tests/test_ep2_*.py",
-      "reason": "Tests for the EP2 prototype; they import the quarantined modules directly and encode its percentile/pool fixtures. Added in issue #421 after a public-mode bundle of them returned no quarantine error at all. Same NC-derived boundary."
-    },
-    {
-      "glob": "tests/test_issue60_ep2_*.py",
-      "reason": "Interaction tests for the same EP2 prototype (issue #60); same direct imports and the same NC-derived boundary. Added in issue #421."
-    },
-    {
-      "glob": "legacy/ubiquitous_maniacs/**",
-      "reason": "Imported research corpus is not file-by-file cleared for redistribution; excludes legacy text, prototype rules and reference research from releases."
-    },
-    {
-      "glob": "archive/ubiquitous-maniacs-2026-10/**",
-      "reason": "Historical working corpus contains unreviewed third-party references and adaptations; exclude from release bundles until rights audit."
-    }
-  ],
-  "artifact_classes": [
-    {
-      "id": "rulebook-prose",
-      "globs": [
-        "RULEBOOK.md",
-        "FACTIONS.md",
-        "README.md",
-        "COMPARISON.md",
-        "rulebook/**",
-        "rulebook_parts/**",
-        "strategy_game/README.md",
-        "ATTRIBUTES.md",
-        "MARS_ELDRICH.md",
-        "PLAYER.md",
-        "ROMPPAINEN.md",
-        "TERMINOLOGY.md",
-        "BASIC.md",
-        "noopunk/README.md",
-        "noopunk/rulebook/**"
-      ],
-      "licence": "author-decision",
-      "note": "Original creative rulebook and worldbook prose."
-    },
-    {
-      "id": "rule-data",
-      "globs": [
-        "noopunk/rulebook/**",
-        "data/rules/**",
-        "data/npcs/**",
-        "data/world/**",
-        "data/simulation/**",
-        "data/paradigm_shifts.yaml",
-        "strategy_game/data/**",
-        "data/scenarios/**",
-        "data/**"
-      ],
-      "licence": "author-decision",
-      "note": "The rules in machine-readable syntax; grouped with the rulebook, not with the code. Scenario and dialogue data ships with the rules because it is content, not code.",
-      "_noopunk_note": "The restart rulebook (#827) is author-written; no third-party material is imported into it."
-    },
-    {
-      "id": "licensing-and-source-records",
-      "globs": [
-        "data/licenses/**",
-        "data/sources/**",
-        "docs/licenses/**",
-        "docs/sources/**",
-        "data/assets/**"
-      ],
-      "licence": "author-decision",
-      "note": "Rights ledgers, licence plan and provenance inventories. Must follow the rulebook, not a software licence. Asset manifests record source and licence status per pack."
-    },
-    {
-      "id": "design-and-audit-records",
-      "globs": [
-        "docs/**",
-        "noopunk/**",
-        "AGENTS.md",
-        ".hermes/**",
-        "strategy_game/docs/**",
-        "archive/**"
-      ],
-      "licence": "author-decision",
-      "note": "Design, audit, scenario and record material. Publication scope of .hermes/ agent plans is an author decision."
-    },
-    {
-      "id": "imported-legacy-material",
-      "globs": [
-        "legacy/ubiquitous_maniacs/**",
-        "docs/import/**"
-      ],
-      "licence": "author-decision",
-      "note": "The imported Ubiquitous Maniacs legacy tree and its import record. First-party material imported from the author's own CC0-1.0 working material, so it carries no third-party obligation and follows the author's own licence decision like the rest of the repository. It is LEGACY: it does not override the current rules in RULEBOOK.md / rulebook/, and the active game's rules live in strategy_game/. The source tree is incomplete - its data/ directory was never committed to the source repository - so the imported code is an archive, not a running game. See docs/import/UBIQUITOUS_MANIACS_LEGACY_IMPORT.md."
-    },
-    {
-      "id": "source-code",
-      "globs": [
-        "src/**",
-        "scripts/**",
-        "tools/**",
-        "tests/**",
-        "strategy_game/**",
-        "gen_migration.py",
-        "pytest.ini",
-        "mods/**",
-        "mud/**",
-        "portable_noopunk/**",
-        "pyproject.toml"
-      ],
-      "licence": "author-decision-separate-software-licence",
-      "note": "Needs its own software licence, separate from the CC instrument. pytest.ini is test configuration: it tells pytest which directories not to collect, so the preserved corpora under archive/ do not shadow this repository's own src/ package. It is configuration for the test suite, so it travels with the code it configures."
-    },
-    {
-      "id": "visual-assets",
-      "globs": [
-        "images/**"
-      ],
-      "licence": "author-decision-visual-assets",
-      "note": "First-party Godot illustration library, metadata and placeholder paths. Any artwork must carry per-asset provenance, consent, and rights review before public release. This classification is not a licence clearance."
-    },
-    {
-      "id": "fixtures-and-scenes",
-      "globs": [
-        "data/ui/**",
-        "noopunk/game/**",
-        "fixtures/**",
-        "scenes/**",
-        "deploy/**",
-        "project.godot",
-        "godot/**",
-        "*.uid",
-        "noopunk/game/**"
-      ],
-      "licence": "author-decision-follows-code",
-      "note": "Godot project files are code, not prose."
-    },
-    {
-      "id": "packaging-and-config",
-      "globs": [
-        ".github/**",
-        ".gitignore",
-        "requirements.txt",
-        "requirements-concordia.txt",
-        "LICENSE*",
-        "NOTICE*"
-      ],
-      "licence": "author-decision-follows-code",
-      "note": "CI, dependency and release-packaging plumbing."
-    },
-    {
-      "id": "restart-project",
-      "globs": [
-        "noopunk/**",
-        "START_HERE.md"
-      ],
-      "licence": "author-decision",
-      "note": "The restart rulebook and Godot starter (#827): original prose, scenes and scripts. No third-party assets are used; the player is a primitive rectangle."
-    },
-    {
-      "id": "unclassified-docs",
-      "globs": [
-        "*.md"
-      ],
-      "licence": "author-decision",
-      "note": "Catch-all for Markdown that no earlier class claims (currently BASIC.md and similar root notes). Placed last so specific classes win. It exists because new root documents arrive faster than the policy is updated, and an unclassified file fails the whole suite for every open PR."
-    },
-    {
-      "id": "subprojects-and-contracts",
-      "globs": [
-        "NooPunk-Story/**",
-        "NooPunk-Simulator/**",
-        "NooPunk-RPG/**",
-        "data/schema/**",
-        "src/contracts/**"
-      ],
-      "licence": "author-decision",
-      "note": "First-party subproject content and the contracts between them (#1295). No third-party material: the manuscript is the author's, the examples are synthetic, the schemas are ours."
-    }
-  ],
-  "release_modes": {
-    "$comment": "A 'public' release cannot be declared clean while the author's licence decision is open. Use 'audit' for dry runs and a full-tree scan; 'public' is the release-gate mode.",
-    "audit": "Full-tree scan reports findings as warnings and passes while the tree is internally consistent, even with the author decision open.",
-    "public": "Fails while any artifact class is still 'author-decision'."
+  {
+   "glob": "src/concordia_runtime/ep2_*.py",
+   "reason": "Concordia adapters for the same EP2 prototype; same NC-derived boundary."
+  },
+  {
+   "glob": "scripts/ep2_*.py",
+   "reason": "EP2 smoke scripts for the same prototype; same NC-derived boundary."
+  },
+  {
+   "glob": "tests/test_ep2_*.py",
+   "reason": "Tests for the EP2 prototype; they import the quarantined modules directly and encode its percentile/pool fixtures. Added in issue #421 after a public-mode bundle of them returned no quarantine error at all. Same NC-derived boundary."
+  },
+  {
+   "glob": "tests/test_issue60_ep2_*.py",
+   "reason": "Interaction tests for the same EP2 prototype (issue #60); same direct imports and the same NC-derived boundary. Added in issue #421."
+  },
+  {
+   "glob": "legacy/ubiquitous_maniacs/**",
+   "reason": "Imported research corpus is not file-by-file cleared for redistribution; excludes legacy text, prototype rules and reference research from releases."
+  },
+  {
+   "glob": "archive/ubiquitous-maniacs-2026-10/**",
+   "reason": "Historical working corpus contains unreviewed third-party references and adaptations; exclude from release bundles until rights audit."
   }
+ ],
+ "artifact_classes": [
+  {
+   "id": "rulebook-prose",
+   "globs": [
+    "RULEBOOK.md",
+    "FACTIONS.md",
+    "README.md",
+    "COMPARISON.md",
+    "rulebook/**",
+    "rulebook_parts/**",
+    "strategy_game/README.md",
+    "ATTRIBUTES.md",
+    "MARS_ELDRICH.md",
+    "PLAYER.md",
+    "ROMPPAINEN.md",
+    "TERMINOLOGY.md",
+    "BASIC.md",
+    "noopunk/README.md",
+    "noopunk/rulebook/**"
+   ],
+   "licence": "author-decision",
+   "note": "Original creative rulebook and worldbook prose."
+  },
+  {
+   "id": "rule-data",
+   "globs": [
+    "noopunk/rulebook/**",
+    "data/rules/**",
+    "data/npcs/**",
+    "data/world/**",
+    "data/simulation/**",
+    "data/paradigm_shifts.yaml",
+    "strategy_game/data/**",
+    "data/scenarios/**",
+    "data/**"
+   ],
+   "licence": "author-decision",
+   "note": "The rules in machine-readable syntax; grouped with the rulebook, not with the code. Scenario and dialogue data ships with the rules because it is content, not code.",
+   "_noopunk_note": "The restart rulebook (#827) is author-written; no third-party material is imported into it."
+  },
+  {
+   "id": "licensing-and-source-records",
+   "globs": [
+    "data/licenses/**",
+    "data/sources/**",
+    "docs/licenses/**",
+    "docs/sources/**",
+    "data/assets/**"
+   ],
+   "licence": "author-decision",
+   "note": "Rights ledgers, licence plan and provenance inventories. Must follow the rulebook, not a software licence. Asset manifests record source and licence status per pack."
+  },
+  {
+   "id": "design-and-audit-records",
+   "globs": [
+    "docs/**",
+    "noopunk/**",
+    "AGENTS.md",
+    ".hermes/**",
+    "strategy_game/docs/**",
+    "archive/**"
+   ],
+   "licence": "author-decision",
+   "note": "Design, audit, scenario and record material. Publication scope of .hermes/ agent plans is an author decision."
+  },
+  {
+   "id": "imported-legacy-material",
+   "globs": [
+    "legacy/ubiquitous_maniacs/**",
+    "docs/import/**"
+   ],
+   "licence": "author-decision",
+   "note": "The imported Ubiquitous Maniacs legacy tree and its import record. First-party material imported from the author's own CC0-1.0 working material, so it carries no third-party obligation and follows the author's own licence decision like the rest of the repository. It is LEGACY: it does not override the current rules in RULEBOOK.md / rulebook/, and the active game's rules live in strategy_game/. The source tree is incomplete - its data/ directory was never committed to the source repository - so the imported code is an archive, not a running game. See docs/import/UBIQUITOUS_MANIACS_LEGACY_IMPORT.md."
+  },
+  {
+   "id": "source-code",
+   "globs": [
+    "src/**",
+    "scripts/**",
+    "tools/**",
+    "tests/**",
+    "strategy_game/**",
+    "gen_migration.py",
+    "pytest.ini",
+    "mods/**",
+    "mud/**",
+    "portable_noopunk/**",
+    "pyproject.toml",
+    "experiments/**"
+   ],
+   "licence": "author-decision-separate-software-licence",
+   "note": "Needs its own software licence, separate from the CC instrument. pytest.ini is test configuration: it tells pytest which directories not to collect, so the preserved corpora under archive/ do not shadow this repository's own src/ package. It is configuration for the test suite, so it travels with the code it configures."
+  },
+  {
+   "id": "visual-assets",
+   "globs": [
+    "images/**"
+   ],
+   "licence": "author-decision-visual-assets",
+   "note": "First-party Godot illustration library, metadata and placeholder paths. Any artwork must carry per-asset provenance, consent, and rights review before public release. This classification is not a licence clearance."
+  },
+  {
+   "id": "fixtures-and-scenes",
+   "globs": [
+    "data/ui/**",
+    "noopunk/game/**",
+    "fixtures/**",
+    "scenes/**",
+    "deploy/**",
+    "project.godot",
+    "godot/**",
+    "*.uid",
+    "noopunk/game/**"
+   ],
+   "licence": "author-decision-follows-code",
+   "note": "Godot project files are code, not prose."
+  },
+  {
+   "id": "packaging-and-config",
+   "globs": [
+    ".github/**",
+    ".gitignore",
+    "requirements.txt",
+    "requirements-concordia.txt",
+    "LICENSE*",
+    "NOTICE*"
+   ],
+   "licence": "author-decision-follows-code",
+   "note": "CI, dependency and release-packaging plumbing."
+  },
+  {
+   "id": "restart-project",
+   "globs": [
+    "noopunk/**",
+    "START_HERE.md"
+   ],
+   "licence": "author-decision",
+   "note": "The restart rulebook and Godot starter (#827): original prose, scenes and scripts. No third-party assets are used; the player is a primitive rectangle."
+  },
+  {
+   "id": "unclassified-docs",
+   "globs": [
+    "*.md"
+   ],
+   "licence": "author-decision",
+   "note": "Catch-all for Markdown that no earlier class claims (currently BASIC.md and similar root notes). Placed last so specific classes win. It exists because new root documents arrive faster than the policy is updated, and an unclassified file fails the whole suite for every open PR."
+  },
+  {
+   "id": "subprojects-and-contracts",
+   "globs": [
+    "NooPunk-Story/**",
+    "NooPunk-Simulator/**",
+    "NooPunk-RPG/**",
+    "data/schema/**",
+    "src/contracts/**"
+   ],
+   "licence": "author-decision",
+   "note": "First-party subproject content and the contracts between them (#1295). No third-party material: the manuscript is the author's, the examples are synthetic, the schemas are ours."
+  }
+ ],
+ "release_modes": {
+  "$comment": "A 'public' release cannot be declared clean while the author's licence decision is open. Use 'audit' for dry runs and a full-tree scan; 'public' is the release-gate mode.",
+  "audit": "Full-tree scan reports findings as warnings and passes while the tree is internally consistent, even with the author decision open.",
+  "public": "Fails while any artifact class is still 'author-decision'."
+ }
 }
