@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift • NoöPunk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e1b;color:#eff6ff;font:16px/1.45 system-ui}main{max-width:980px;margin:auto;padding:20px}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+h1,h2,p{margin:5px 0}h1{font:italic 900 clamp(32px,6vw,62px)/1 system-ui;letter-spacing:-.05em}
+h2,b,summary{font:700 14px/1.5 monospace;color:#69f6df;letter-spacing:.04em}
+section,details{margin:12px 0;background:#111b30;border:1px solid #293953;border-radius:10px;padding:14px}
+button,input{font:inherit;color:inherit;background:#182644;border:1px solid #435678;padding:9px 13px;border-radius:6px;cursor:pointer}
+input{width:7em}button:hover,button[aria-pressed=true]{border-color:#67ffe0;background:#154046}
+button:disabled{opacity:.55;cursor:default}small{display:block;color:#bbcce6;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.grid button{text-align:left}
+#go{background:#75ffde;color:#071627;width:100%;font-weight:800}summary{cursor:pointer}
+#sky{position:relative;overflow:hidden;padding:0;background:linear-gradient(#252456,#ac4273 78%,#191832)}
+svg{width:100%;display:block}#readout{padding:10px 14px;background:#0e192c}strong{color:#ffcb86}
+article{padding:10px 0;border-top:1px solid #33415a}article button{float:right;margin-left:10px}
+@media(max-width:620px){main{padding:10px}.grid{grid-template-columns:1fr}#readout{font-size:14px}}
+</style>
+<main>
+<header><div><b>NOÖPUNK / HELSINKI 2045</b><h1>NIGHT SHIFT</h1></div>
+<div><label>Seed <input type="number" id="seed" min="0" max="999999" value="24" required></label>
+<label><input style="width:auto" type="checkbox" id="veto" checked> Grid veto</label> <button id="reset">New shift</button></div></header>
+<p>Lead the grid cooperative. Win two allies, keep both districts lit and hold the last compute cluster at dawn.</p>
+<section id="sky"><svg viewBox="0 0 900 126" aria-label="Kallio and Pasila skyline, with lights tracking district power" role="img"></svg><div id="readout"></div></section>
+<div id="status" aria-live="polite"></div>
+<section id="moves"></section>
+<details><summary>FIELD MANUAL / How to win</summary>
+<p>Each faction joins at 2 trust (maximum 3). Your public promise adds 1 to its supporter. Jobs rallies Sisu Lab, homes rallies Mesh, oversight rallies Iris Lab. The other lab opposes each lab’s demand and loses 1. Mesh opens the substation as soon as it joins.</p>
+<p>The hospital always gets first priority. A surge puts one district at risk. Rerouting through an open substation or a timely lab deal saves it. Otherwise the dispatcher cuts that district and Mesh loses 2 trust. If a lab deal displaces Mesh during a surge, its reserve arrives late and one district goes dark. A blocked request spends your move. A lab deal costs 1 Mesh trust, adds 1 lab trust and hands that lab the cluster. Rerouting with Mesh retakes it at the cost of 1 trust from the displaced lab.</p>
+<p>At dawn two allies elect the cooperative. Otherwise the more trusting lab wins (Sisu wins ties). Transfer to the winner requires an open substation. A grid veto blocks transfers to labs. A blocked transfer keeps the current operator. Settings apply on New shift.</p></details>
+<div class="row"><h2>SHIFT LOG / latest first</h2><button id="export">Export JSON</button></div><div id="log"></div>
+<small>Synthetic scenario • Rules 1.0 • No network or personal data</small>
+</main>
+<script id="rules">
+'use strict';
+const names=['Mesh','Sisu','Iris'], demands=['Homes','Jobs','Oversight'], coop='Grid';
+const districts=['Kallio','Pasila'];
+function forecast(seed,t){
+  const k=(seed%3+t)%3;
+  return k===0 ? null : districts[(seed+t+Math.floor(t/3))%2];
+}
+function allies(s){return names.filter((_,i)=>s.trust[i]>=2)}
+function run(seed,veto,choices){
+  if(!Number.isInteger(seed)||seed<0||seed>999999||typeof veto!=='boolean'||choices.length>6)
+    throw Error('Invalid settings');
+  const s={trust:[1,1,1],operator:'Sisu',outages:[0,0],dark:null,mandate:null};
+  const events=[];
+  const snap=()=>({...structuredClone(s),allies:allies(s),open:s.trust[0]>=2});
+  const trust=(i,d)=>s.trust[i]=Math.max(0,Math.min(3,s.trust[i]+d));
+  choices.forEach(([p,m],i)=>{
+    if(![p,m].every(x=>Number.isInteger(x)&&x>=0&&x<3))throw Error('Invalid move');
+    const turn=i+1, risk=forecast(seed,turn), demand=demands[p];
+    function event(actor,action,resource,change){
+      const before=snap(),rule=change(),after=snap();
+      events.push({turn,actor,action,demand,resource,rule,before,after});
+    }
+    event(coop,'Frame safe AI','Coalition',()=>{
+      trust(p,1);
+      if(p)trust(3-p,-1);
+      return demand+' wins support from '+names[p]+(p?' and alienates '+names[3-p]:'');
+    });
+    let protectedGrid=false;
+    event(coop,m?'Deal with '+names[m]:'Reroute','Cluster',()=>{
+      if(!m&&s.trust[0]<2)return 'Blocked: Mesh has the substation locked';
+      protectedGrid=true;
+      if(m){
+        if(s.trust[0]===2 && risk)protectedGrid=false;
+        trust(0,-1);
+        trust(m,1);
+        s.operator=names[m];
+        return names[m]+(protectedGrid?' supplies reserve power':' misses the reserve deadline as Mesh leaves')+'. Lab takes control. Mesh loses 1 trust';
+      }
+      if(s.operator!==coop)trust(names.indexOf(s.operator),-1);
+      s.operator=coop;
+      return 'Mesh opens the substation. Grid takes control';
+    });
+    event('Dispatcher','Protect hospital',risk||'Grid',()=>{
+      s.dark=protectedGrid?null:risk;
+      if(!s.dark)return risk?'Reserve covers '+risk:'Normal load. Both districts lit';
+      s.outages[districts.indexOf(risk)]++;
+      trust(0,-2);
+      return 'Hospital protected. '+risk+' goes dark. Mesh loses 2 trust';
+    });
+    if(turn===6){
+      event('Council','Vote','Mandate',()=>{
+        s.mandate=allies(s).length>=2?coop:names[s.trust[1]>=s.trust[2]?1:2];
+        return s.mandate+' wins the vote';
+      });
+      event('Operator','Transfer','Cluster',()=>{
+        if(s.operator===s.mandate)return 'Winner already operates the cluster';
+        if(s.trust[0]<2)return 'Transfer blocked by locked substation';
+        if(veto&&s.mandate!==coop)return 'Grid veto blocks handover to '+s.mandate;
+        s.operator=s.mandate;
+        return 'Substation transfers control to '+s.operator;
+      });
+    }
+  });
+  return {version:'1.0',seed,veto,choices:structuredClone(choices),events,final:snap()};
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+let seed=24,veto=true,choices=[],pick=[null,null],report;
+function skyline(dark){
+  let scene='<circle cx="673" cy="73" r="52" fill="#ffb797"/>';
+  for(let i=0;i<30;i++){
+    const x=i*30,y=24+(i*37)%77;
+    scene+='<path fill="#101932" d="M'+x+' 126V'+y+'h29V126Z"/>';
+    for(let j=y+5;j<123;j+=9)for(let k=4;k<25;k+=8){
+      if((j+k+i)%5<2)continue;
+      const color=dark===districts[+(i>=15)]?'#24304b':i<15?'#6cffe2':'#ffb996';
+      scene+='<rect x="'+(x+k)+'" y="'+j+'" width="4" height="4" fill="'+color+'"/>';
+    }
+  }
+  document.querySelector('svg').innerHTML=scene;
+}
+function describe(e){
+  const left=e.before.allies.filter(a=>!e.after.allies.includes(a));
+  const joined=e.after.allies.filter(a=>!e.before.allies.includes(a));
+  return e.rule+'. '+(left.length?left.join(', ')+' walks out. ':'')+(joined.length?joined.join(', ')+' joins. ':'');
+}
+function render(){
+  report=run(seed,veto,choices);
+  const s=report.final,t=choices.length,done=t===6,risk=forecast(seed,t+1);
+  skyline(s.dark);
+  el('readout').innerHTML='<div class="row">'+districts.map((d,i)=>'<span>'+d+' '+(s.dark===d?'<strong>OFF</strong>':'ON')+' · '+s.outages[i]+' cuts</span>').join('')+'<span>Hospital ON</span><b>Cluster / '+s.operator+'</b></div>';
+  el('status').innerHTML='<div class="row">'+names.map((n,i)=>'<span>'+n+' '+s.trust[i]+'/3 '+(s.trust[i]>=2?'<b>ALLY</b>':'')+'</span>').join('')+'<strong>Substation '+(s.open?'open':'locked')+'</strong></div>'+
+    '<small>Seed '+seed+' · Veto '+(veto?'on':'off')+' · '+s.allies.length+'/2 allies needed for a mandate</small>'+
+    (t?'<p>'+report.events.filter(e=>e.turn===t).map(describe).join(' ')+'</p>':'');
+  if(done){
+    const cuts=s.outages[0]+s.outages[1];
+    el('moves').innerHTML='<h2>06:00 / DAWN REPORT</h2><h3>Mandate · '+s.mandate+' &nbsp; / &nbsp; Control · '+s.operator+'</h3><p>'+
+      (s.mandate===coop&&s.operator===coop?(cuts?'Pyrrhic victory. The city remembers '+cuts+' cuts.':'Clean victory. Power to the people.'):'The cooperative falls short. Try changing a turn below.')+'</p>'+
+      '<p>Allies · '+(s.allies.join(', ')||'none')+' · Uninterrupted power · '+['Hospital',...districts.filter((_,i)=>!s.outages[i])].join(', ')+'</p>';
+  }else{
+    el('moves').innerHTML='<div class="row"><b>0'+t+':00 / TURN '+(t+1)+' OF 6</b><strong>'+(risk?'Surge threatens '+risk:'Normal load')+'</strong></div>';
+    const hints=[['Mesh +1','Sisu +1 / Iris −1','Iris +1 / Sisu −1'],[
+      s.trust[0]+(pick[0]===0?1:0)>=2?'Grid takes control / protects homes':'Locked / needs 2 Mesh trust',
+      'Sisu takes control / Mesh −1','Iris takes control / Mesh −1']];
+    [demands,['Reroute','Sisu deal','Iris deal']].forEach((list,g)=>{
+      const group=document.createElement('div');
+      group.innerHTML='<h2>'+(g?'02 / Secure power':'01 / What does safe AI protect?')+'</h2><div class="grid"></div>';
+      list.forEach((label,j)=>{
+        const btn=document.createElement('button');
+        btn.innerHTML=label+'<small>'+hints[g][j]+'</small>';
+        btn.setAttribute('aria-pressed',pick[g]===j);
+        btn.onclick=()=>{pick[g]=j;render();el('moves').querySelectorAll('button')[g*3+j].focus()};
+        group.lastChild.append(btn);
+      });
+      el('moves').append(group);
+    });
+    const go=document.createElement('button');
+    go.id='go';go.textContent='Commit turn →';go.disabled=pick.includes(null);
+    go.onclick=()=>{choices.push(pick);pick=[null,null];render()};
+    el('moves').append(go);
+  }
+  el('log').replaceChildren();
+  choices.forEach(([p,m],i)=>{
+    const line=document.createElement('article');
+    line.innerHTML='<button>Replay from '+(i+1)+'</button><b>0'+i+':00 / '+demands[p]+' + '+['Reroute','Sisu','Iris'][m]+'</b><p>'+report.events.filter(e=>e.turn===i+1).map(describe).join(' ')+'</p>';
+    line.firstChild.onclick=()=>{choices=choices.slice(0,i);pick=[p,m];render();el('status').scrollIntoView()};
+    el('log').prepend(line);
+  });
+}
+el('reset').onclick=()=>{
+  if(!el('seed').reportValidity())return;
+  seed=el('seed').valueAsNumber;veto=el('veto').checked;choices=[];pick=[null,null];render();
+};
+el('export').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+  a.download='night-shift-'+seed+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+render();
+</script></html>
