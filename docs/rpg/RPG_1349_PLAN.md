@@ -10,7 +10,7 @@ does **not** start a second ABSS engine. No canonical story text is written here
 | Tabletop rules | this document (§4–§6) |
 | Sample characters | this document §5; `SAMPLE_CHARACTERS` in `src/social_sim/rpg_encounter.py` |
 | Computer version | `src/social_sim/rpg_encounter.py` |
-| Tests | `tests/test_social_sim_rpg_1349.py` (15 tests) |
+| Tests | `tests/test_social_sim_rpg_1349.py` (19 tests) |
 | Simulation contract consumed | #1348 `discourse-and-network-1348` v1 (`src/social_sim/discourse_experiment.py`) |
 
 ## 1. What exists, and what this document decides
@@ -24,7 +24,7 @@ or the protected author-only paths (`NooPunk-RPG/`, `NooPunk-Story/Story/`,
 | decision | current status | what it says | source |
 |---|---|---|---|
 | **#19** CWN SRD as open starting point | source policy | CWN/WWN SRDs are CC0; SWN/AWN blocked-unverified; no commercial text; each subsystem reviewed separately | `docs/CWN_CHASSIS.md` |
-| **#22** skills | MODIFY (approved) | trained skills level 0–4 (+0…+4); unskilled permitted attempt −1; trained-only attempt BLOCKED; the 20-skill list; specialisations, caps, XP and Focus deferred | `docs/CWN_CHASSIS.md` |
+| **#22** skills | MODIFY (approved) | trained skills level 0–4 (+0…+4); unskilled permitted attempt −1; trained-only attempt BLOCKED; the initial skill list; specialisations, caps, XP and Focus deferred | `docs/CWN_CHASSIS.md` |
 | **#25** 2d6 checks | approved | `2d6 + attribute modifier + skill` against a difficulty ladder | `docs/CWN_CHASSIS.md` |
 | **#566** ruling (2026-10-25) | **superseded** | kept 1d10 / FIT·REF·INT·SOC·CYB·PSY | superseded by the ruling below |
 | **Author ruling 2026-10-26 — Without Number baseline** | **current for the tabletop layer** | `2d6 + attribute modifier + skill` against `6 / 8 / 10 / 12 / 14`; attributes `STR/DEX/CON/INT/WIS/CHA` 3–18, modifiers −2…+2; skills from the WN list; implemented in `src/rules/wn_core.py`, contract `data/rules/wn_core.json` | `docs/design/RULING_2026-10-26_WN_BASELINE.md` |
@@ -50,6 +50,13 @@ decision (#566); nothing in `src/rules/wn_core.py` is changed.
 Nothing beyond Phase 0 is implemented here.
 
 ## 4. The minimum tabletop ruleset
+
+### Create a player character
+
+Choose a template from §5 and copy its six scores and listed skill levels. Give the
+character a table name and choose a demand they want heard first. The choice guides
+roleplay and gives no bonus. Leave other skills untrained. This quick start uses fixed
+sheets so it requires no new allocation, advancement or background rules.
 
 ### 4.1 Attributes and modifiers
 
@@ -105,7 +112,7 @@ record (`discourse-and-network-1348` v1); the player (the detective) talks to th
 link the missing demands.
 
 - **State.** Starting chain from the record; e.g. seed 7, 2 steps → `growth, jobs, rights`.
-- **Rounds.** Each round the player selects `talk:<demand>` (CHA + Talk vs 10) or `wait`.
+- **Rounds.** Each round the player selects `talk:<demand>` (CHA + Talk vs 10) or `investigate` (§4.5) or `wait`.
   Success → that demand is in the chain. The encounter ends at four linked demands
   (`shared-meaning`) or when the script runs out (`partial` if ≥2 linked, `split` otherwise).
 - **Worked example** (seed 7, detective, script `talk:jobs,talk:rights,talk:security,talk:growth`):
@@ -124,13 +131,49 @@ link the missing demands.
 - **Why it is "tested":** the digital run is deterministic (digest) and the check arithmetic
   is compared against the tabletop reference (§7).
 
+### GM and faction sheet
+
+For the seed 7 two-step game, mark growth, jobs and rights on a sheet. Leave security
+blank. Ask which constituency the player approaches and why. A failed roll never
+erases an existing link. A successful Notice check reveals the next recorded tie in
+order. Here the only tie is opposition between org.labour (jobs) and a.founder
+(growth). If none remain, record that fact. A shared chain can coexist with opposition.
+Let players explain what that means for their coalition. No clue forces a vote or
+changes a modifier. Agree how many turns to play or let the player stop with `done`.
+
 ## 7. The computer-playable version
+
+Run from the repository root with Python 3 and `src` on the module path.
+
+```sh
+PYTHONPATH=src python -m social_sim.rpg_encounter --interactive --save committee.json
+PYTHONPATH=src python -m social_sim.rpg_encounter --resume committee.json --interactive --save committee.json
+```
+
+Try `investigate`, then `done`. Resume, enter `wait`, then `talk:security`. The default
+detective rolls 6 on Notice (total 9) and 11 on Talk (total 13). For a scripted replay
+use `--script "investigate,wait,talk:security" --log` on a fresh game. Use
+`--character vendor` or `--character researcher` to change the starting sheet.
+`--save` writes on exit. `--output` writes a transcript, which is separate from the save.
+
+### Night Shift Committee v1 adapter
+
+The default uses seed 7 and two #1348 steps. A complete input ends immediately.
+For synthetic #1348 v1 records, the adapter copies the chain and source digest,
+maps social tie endpoints through #1348's fixed `DEMAND_OF` actor roles and preserves
+equivalence or opposition in clue order. ABSS resources never become character
+attributes. Player sheets stay local. Each round logs action, effect and any roll.
+The original event stream stays in the source record. No game event writes back.
+New saves retain the starting chain, sheet, seed, ties, discoveries and log. Legacy
+saves lack the original snapshot, so they resume from their current chain with the
+selected sheet and no historical ties. Added transcript fields change old digests.
+
 
 `src/social_sim/rpg_encounter.py` — **not** a second ABSS engine:
 
 - `start_encounter(record, seed=7)` validates the #1348 record (`experiment`,
   `experiment_version`, `summary.demands_in_chain`) and seeds the chain from it;
-- `play_turn(state, character, action)` resolves `talk:<demand>` with `resolve_check`
+- `play_turn(state, character, action)` resolves `talk:<demand>` or `investigate` with `resolve_check`
   (`2d6 + attribute modifier + skill level` vs difficulty) and records the check;
 - `play_encounter(record, character, script, seed)` → JSON transcript with `rounds`,
   `chain`, `outcome`, `digest`; `render_log` prints the readable log;
@@ -141,12 +184,12 @@ link the missing demands.
 
 ## 8. Tests and checklists
 
-`tests/test_social_sim_rpg_1349.py` (15 tests) covers:
+`tests/test_social_sim_rpg_1349.py` (19 tests) covers:
 
 | checklist | how it is checked |
 |---|---|
 | mechanical consistency | modifier bands, skill levels 0–4, untrained −1, trained-only blocked, total = 2d6 + mod + skill, boundary at equality, tabletop reference table agrees |
-| saves | `save_state` / `load_state` round-trip equality |
+| saves | `save_state` / `load_state` round-trip equality and interactive resume vs uninterrupted replay |
 | playability | scripted encounter reaches an outcome (`shared-meaning` / `partial` / `split`); deterministic digest |
 | provenance | encounter consumes only the #1348 record; does not mutate it; transcript names character/seed/starting chain |
 | content licensing | original text; CWN/WWN SRD is CC0 (no copied text); skill names follow #22 |
