@@ -94,6 +94,8 @@ third. The protocol that goes with this register is [design/AGENT_COORDINATION.m
 
 | **Game first: simplified graphical game platform (#1350)** | [../README.md](../README.md), [../AGENTS.md](../AGENTS.md), [../START_HERE.md](../START_HERE.md), [adventure/PIVOT_1310.md](adventure/PIVOT_1310.md) — #1350 is the P0 direction: a tiny 2D top-down detective slice from the existing root Godot project; the #1335 ABSS baseline stays a preserved optional layer; the author's prompt is archived at [../Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](../Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md) | [../Prompts/README.md](../Prompts/README.md) index; [index.html](index.html) is still the #1322 terminal-interactive-fiction landing page (separate public-copy decision) | documentation only: no rules, no story prose, no engine change; guarded by `tests/test_public_framing_1322.py` and `tests/test_pivot_1310.py` |
 
+| **The Discourse-Theoretical Knot as a cyberpunk strategy game (#1358)** | [simulator/KNOT_GAME_1358.md](simulator/KNOT_GAME_1358.md) — "Who owns the night shift?": six-turn rules, the shared event format, the theoretical mapping (Laclau, DeLanda, Deleuze & Guattari, Carpentier), the veto counterfactual and the replay; code in `src/social_sim/knot_game.py`, tests in `tests/test_issue_1358_knot_game.py` | the #1335 ABSS baseline and the #1350 detective game stay authoritative for their own subjects; this is a separate side experiment (synthetic only) | a small side experiment independent of the detective game (#1350 stays first) and of wider integration (#1355) |
+
 ## What is generated, and therefore never hand-edited
 
 | file | generator | freshness check |
