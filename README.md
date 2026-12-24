@@ -1,10 +1,18 @@
 # NoöPunk — Game First
 
-**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **a retro top-down adventure and street simulation with optional combat**.
+**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** The current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **adventure first**: a very simple top-down street in the look of Deadeye Deepfake Simulacrum, with Romppainen walking around doing things — and layers added one at a time. The shoot-out is one optional layer, not the pitch.
+
+The game-first decision is [#1350](https://github.com/TomiToivio/NooPunk/issues/1350).
+
+## Game first
+
+NoöPunk lives in the existing root Godot project. The older menu is the legacy path (`godot --path . res://scenes/main.tscn`). It is an agent-based social simulation, role-playing games project and science fiction setting.
 
 ## Play the Helsinki street
 
-Run `godot --path .` with Godot 4.7.2 or newer. You’re Harri Romppainen in cyan. Walk with WASD or the arrow keys. Press E at the pink light beside the zebra crossing to shorten a pedestrian’s wait. Stay a while and the lights cycle on their own.
+Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot.
+
+Press E at the pink light beside the zebra crossing to shorten a pedestrian’s wait. Stay a while and the lights cycle on their own.
 
 Talk to Ilona under the noodle sign with E and pick replies with the number keys. Inspect the green dumpster with E. You can close the whole case without firing. J opens the journal. F5 and F6 save and load the [case](docs/adventure/GAME_SLICE_1350.md). R on the street restarts it and discards unsaved progress.
 

@@ -1,8 +1,11 @@
 # Playable platform slice — runbook (#1350)
 
 The first playable NoöPunk game platform: a small top-down cyberpunk street in a fictional 2045
-Helsinki, with **Etsivä Harri Romppainen** as a visible, controllable character. Walk, talk to one
-invented vendor, inspect one dumpster, collect two clues and close one tiny case.
+Helsinki, with **Etsivä Harri Romppainen** as a visible, controllable character. The reference from
+Deadeye Deepfake Simulacrum is the *look* — a very simple top-down pixel street — not a pitch for a
+shooter: this is a simulation and adventure slice where Harri walks around doing things. He talks to
+people, reads what is on the kerb, takes notes, and the small case is one job among them. The
+shoot-out is an optional layer, never the price of entry.
 
 **Everything in the case is a synthetic development fixture, not canon.** The case file says so in data
 (`development_fixture: true`, `canon: false`); the detective's real first case is Tomi's to write. No
@@ -46,6 +49,18 @@ godot --path . res://scenes/main.tscn
 - **Ilona, the night noodle vendor** (yellow square, mid-street): ask about the courier → a clue.
 - **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
 - With both clues the ending appears; **R** restarts.
+
+## What else is on the street (24 December 2026)
+
+Beyond the two case clues, Harri can explore the rest of the block.
+
+- **The man in the doorway** (west side): a neighbour with two or three sentences about the night.
+  He adds a journal note, not a clue — the case can be closed without ever talking to him.
+- **The 4N night tram stop** (middle of the street): a timetable from 2019; the 4N is not coming.
+- **The shuttered kiosk** (east side): a note that says `BACK IN 10`, dated two years ago.
+- **Three pedestrians** — Aino, Pekka and Leena — walk loops of their own along the street and
+  never shoot. They are pure street life: no health, no inventory, no damage, no case state
+  (`street_life.gd`).
 
 ## Street life and optional drills (#1365)
 
@@ -129,7 +144,7 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, one vendor, a pedestrian crossing, one evidence object, one ending and two optional drills.
+- One map, six interactables, one ending and two optional drills.
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

@@ -21,5 +21,33 @@
         "choices": [{ "text": "Thank her", "next": null }]
       }
     }
+  },
+  "neighbour": {
+    "start": "open",
+    "nodes": {
+      "open": {
+        "speaker": "Neighbour",
+        "text": "Evening, detective. The street's been quiet since the kiosk shut. You after the alley, or just walking?",
+        "choices": [
+          {
+            "text": "Ask what he saw at 03:12",
+            "next": "night",
+            "effects": [{ "journal": "The man in the doorway was awake at 03:12." }]
+          },
+          { "text": "Say you are just walking", "next": "walk" },
+          { "text": "Leave him to his cigarette", "next": null }
+        ]
+      },
+      "night": {
+        "speaker": "Neighbour",
+        "text": "Lamplight flickered at ten past three. The drain breathed. A courier went past with his collar up and his shoes wet.",
+        "choices": [{ "text": "Thank him", "next": null }]
+      },
+      "walk": {
+        "speaker": "Neighbour",
+        "text": "Good. A street should be walked before it is read.",
+        "choices": [{ "text": "Nod", "next": null }]
+      }
+    }
   }
 }

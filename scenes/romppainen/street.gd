@@ -1,9 +1,5 @@
 extends Node2D
-## Helsinki street adventure with an optional drone drill (#1365).
-##
-## A Blade-Runner-ish top-down street in fictional 2045 Helsinki. Etsivä Harri Romppainen walks,
-## talks to one invented NPC, inspects one object, collects two clues and closes one tiny synthetic
-## case. F starts drones, G starts sparring. Esc leaves it. No RPG rules, no ABSS, no network, no LLM.
+## Harri explores Helsinki on foot. Only F (drones) or G (sparring) can start a drill.
 ##
 ## The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
@@ -34,10 +30,10 @@ const COLOUR_OBJECT := Color("9cffb1")
 const COLOUR_TEXT := Color("d7dbe6")
 const COLOUR_DIM := Color("8892a6")
 
-## Fight layer (#1365): a tiny top-down shoot-out on the same street.
-## Move with WASD/arrows, aim with the mouse, click to fire, Space to dodge.
-## Buildings are cover; three goons spawn away from the detective path so the
-## #1350 case stays playable with the fight paused (in dialogue / on the ending).
+## Optional shoot-out layer (#1365): a tiny top-down fight on the same street, there if you
+## want it. Click to fire, Space to dodge, buildings are cover. Three goons spawn away from
+## the detective path and stay idle until fired on or approached, so walking and talking
+## never requires a gun; the case pauses in dialogue and on the ending.
 const PLAYER_MAX_HP := 5
 const ENEMY_HP := 2
 const SHOT_SPEED := 620.0
@@ -104,11 +100,34 @@ const POINTS_OF_INTEREST := [
 		"colour": COLOUR_OBJECT,
 		"hint": "E — inspect the overflowing dumpster",
 	},
+	{
+		"id": "neighbour",
+		"kind": "npc",
+		"position": Vector2(150.0, 400.0),
+		"colour": COLOUR_VENDOR,
+		"hint": "E — talk to the man in the doorway",
+	},
+	{
+		"id": "tram_stop",
+		"kind": "object",
+		"position": Vector2(600.0, 345.0),
+		"colour": COLOUR_OBJECT,
+		"hint": "E — read the night tram stop",
+	},
+	{
+		"id": "kiosk",
+		"kind": "object",
+		"position": Vector2(1010.0, 420.0),
+		"colour": COLOUR_OBJECT,
+		"hint": "E — look at the shuttered kiosk",
+	},
 ]
 
 const StreetFire := preload("res://scenes/romppainen/street_fire.gd")
 var arcade := StreetFire.new()
 var trigger := false
+const StreetLife := preload("res://scenes/romppainen/street_life.gd")
+var street_life: Node2D
 var state: NooPunkCaseState
 var player: CharacterBody2D
 var nearest_poi: Dictionary = {}
@@ -148,6 +167,8 @@ func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
 	_build_player()
+	street_life = StreetLife.new()
+	add_child(street_life)
 	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
 	add_child(arcade)
 	_build_interface()
@@ -414,6 +435,7 @@ func _physics_process(_delta: float) -> void:
 		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction.length() > 0.0:
 		last_move_direction = direction.normalized()
+	street_life.tick(_delta)
 	player.velocity = direction * SPEED
 	if dodge_timer > 0.0:
 		player.velocity = dodge_direction * SPEED * DODGE_SPEED_FACTOR
@@ -446,7 +468,7 @@ func _physics_process(_delta: float) -> void:
 	_update_crossing(_delta)
 	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
-		prompt_label.text = "Talk to Ilona at NUUDELIT 24H or inspect the green dumpster.   ·   Optional drills   F drones   G sparring"
+		prompt_label.text = "Talk to Ilona at NUUDELIT 24H or inspect the green dumpster."
 		if arcade.phase == StreetFire.Phase.CLEAR:
 			prompt_label.text = "Drill complete   ·   E — investigate   ·   F — repeat drill"
 	elif nearest_poi.kind == "signal" and fmod(crossing_time, 9.0) >= 6.0:
@@ -880,7 +902,7 @@ func _update_fight_hud() -> void:
 	elif fight_active:
 		fight_label.text = "Fight! %d hostile(s) left · click — fire · Space — dodge" % living
 	else:
-		fight_label.text = "Goons: %d · click — fire · Space — dodge · buildings are cover" % living
+		fight_label.text = "Goons: %d on the street — they have not noticed you." % living
 
 
 func _update_aim_line() -> void:
