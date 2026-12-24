@@ -1,26 +1,20 @@
 # NoöPunk — Game First
 
-**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction: [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) — game first.
+**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **shooter first**.
 
-It has three goals:
+## Play the Helsinki street
 
-1. **A playable game:** a compact, original, 2D top-down detective game — Etsivä Harri Romppainen running around in a cyberpunk Helsinki.
-2. **Agent-based social simulation:** build a basic, inspectable simulator of social agents, relations, communication and emergent political dynamics, informed by LaclauGPT.
-3. **Science fiction and role-playing games:** explore a more futuristic and speculative version of the AI26 scenario, for lulz — and Tomi Toivio's strange obsession with combining computational social science and RPGs.
+Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Aim with the mouse. Left click wakes five security drones and fires. Hold to keep firing. A gold flash warns of a shot. Dodge the pink rounds or duck behind buildings. Three hits end the run. R restarts the entire street, including unsaved case progress.
 
-## Game first
+The round is a noncanonical gameplay test. You can investigate before firing or after winning. Walk up to the noodle vendor or dumpster and press E. The [case controls](docs/adventure/GAME_SLICE_1350.md) work outside combat. Saves cover the case only. The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
 
-The immediate priority is the most simplified playable game platform possible: a tiny local single-player slice with a controllable character, one walkable map, one interact action, one clue and a simple conclusion — starting in a small fictional 2045 Helsinki street or district.
+## Keep the loop small
 
-Run it from a checkout with Godot 4.7.2 or newer:
+Deadeye Deepfake Simulacrum is the main reference for simplicity and depth. Cyberpunk 2077 inspires the world. Nivalis, Cloudpunk and Shadows of Doubt suggest everyday life, street-level work and investigation. Spend the art budget on legible silhouettes, colour and movement. Let code, writing and social simulation give the street depth.
 
-```bash
-godot --path .
-```
+Playtest one new decision at a time. For example, a drone might yield a clue, accept a hack or change a faction’s opinion of Harri. Keep adventure, RPG and simulation systems optional. See the [original brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
 
-That launches directly into the street slice (`scenes/romppainen/street.tscn`). The old title menu stays reachable as an explicit legacy path at `godot --path . res://scenes/main.tscn`; controls, the case and the tests are in [the slice runbook](docs/adventure/GAME_SLICE_1350.md).
-
-Built on the existing root Godot project and the existing case substrate (`NooPunkCaseState`), with a deliberately inexpensive original placeholder art style. No new engine, no restored full-RPG mechanics, and no ABSS, LLM or network requirement. See [the game-first direction (#1350)](https://github.com/TomiToivio/NooPunk/issues/1350); the author's prompt is archived verbatim in [Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md](Prompts/19_12_2026_GAME_FIRST_PLATFORM_1350.md).
+Run the combat smoke test with `godot --headless --fixed-fps 60 --script tools/street_fire_smoke.gd`.
 
 ## ABSS — preserved optional layer
 
