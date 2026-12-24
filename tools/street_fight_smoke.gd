@@ -3,10 +3,11 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 --script res://tools/street_fight_smoke.gd
 ##
-## Boots the real launch scene and plays a brief fight with real input events and physics
-## ticks: a mouse click fires along the aim, two hits down a goon, downing all three clears
-## the street, Space starts a dodge, and one hit at 1 HP raises the retry panel. The case path
-## has its own independent smokes (street_smoke.gd, street_keys.gd).
+## Boots the real launch scene and plays the optional fight encounter with real input events
+## and physics ticks: the street starts peaceful and a click fires nothing, E on a goon starts
+## the encounter, then a mouse click fires along the aim, two hits down a goon, downing all
+## three clears the street, Space starts a dodge, and one hit at 1 HP raises the retry panel.
+## The case path has its own independent smokes (street_smoke.gd, street_keys.gd).
 
 var failures: Array[String] = []
 
@@ -60,9 +61,21 @@ func _play() -> void:
 	_check((scene.get("enemies") as Array).size() == 3, "three goons spawn")
 	_check(int(scene.get("player_hp")) == 5, "the player starts at 5 HP")
 
-	# First goon: park it in front of the player and take it down with two real clicks.
+	# Peaceful default: no fight is on, and a click on the street fires nothing.
+	_check(not bool(scene.get("fight_active")), "the street starts peaceful")
+	_click()
+	await _wait(2)
+	_check((scene.get("shots") as Array).size() == 0, "a click on the peaceful street fires nothing")
+
+	# The encounter is optional: walk to a goon and press E to start it.
 	var enemy: Dictionary = (scene.get("enemies") as Array)[0]
 	var player: Node2D = scene.get("player")
+	player.position = (enemy["position"] as Vector2) + Vector2(40.0, 0.0)
+	_key(KEY_E)
+	await physics_frame
+	_check(bool(scene.get("fight_active")), "E on a goon starts the optional encounter")
+
+	# First goon: park it in front of the player and take it down with two real clicks.
 	enemy["position"] = player.position + Vector2(120.0, 0.0)
 	enemy["node"].position = (enemy["position"] as Vector2) - Vector2(10.0, 10.0)
 	enemy["cooldown"] = 99.0

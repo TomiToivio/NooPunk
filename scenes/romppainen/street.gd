@@ -3,16 +3,18 @@ extends Node2D
 ##
 ## The Deadeye Deepfake Simulacrum reference is the *look*: a super-simple top-down pixel street.
 ## The game is simulation and adventure first — Etsivä Harri Romppainen walks around, talks to
-## people, inspects things on the kerb, and does small jobs without firing a shot. The shoot-out
-## is one optional layer: it starts only if the player fires or a goon notices him, it is never
-## the pitch and never a gate on the case. No RPG rules, no ABSS, no network, no LLM.
+## people, inspects things on the kerb, and does small jobs without firing a shot. Pedestrians
+## walk their own rounds. The shoot-out is one optional layer: the three goons stand on the far
+## corner and never start anything — walking up to one and pressing E starts the encounter, never
+## ordinary movement. It is never the pitch and never a gate on the case.
+## No RPG rules, no ABSS, no network, no LLM.
 ##
 ## This script is presentation and input only. The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
 ## keeps exactly one case model and one save format.
 ##
 ## Controls: WASD / arrows move · E interact · 1-9 dialogue choices · J journal ·
-## F5 save · F6 load · R restart.
+## F5 save · F6 load · R restart · click fire and Space dodge only inside the fight encounter.
 ##
 ## Art is drawn procedurally from rectangles and a tiny palette, like the older mvp_game slice, so
 ## every pixel is original by construction and no third-party asset enters the repository.
@@ -54,7 +56,6 @@ const DODGE_SPEED_FACTOR := 3.4
 const ENEMY_SPEED := 62.0
 const ENEMY_FIRE_COOLDOWN := 1.4
 const ENEMY_FIRE_RANGE := 460.0
-const ENEMY_AGGRO_RANGE := 150.0
 const PLAYER_HIT_RADIUS := 12.0
 
 const COLOUR_ENEMY := Color("ff5566")
@@ -390,7 +391,6 @@ func _physics_process(_delta: float) -> void:
 		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction.length() > 0.0:
 		last_move_direction = direction.normalized()
-	street_life.tick(_delta)
 	player.velocity = direction * SPEED
 	if dodge_timer > 0.0:
 		player.velocity = dodge_direction * SPEED * DODGE_SPEED_FACTOR
@@ -400,17 +400,30 @@ func _physics_process(_delta: float) -> void:
 	player.position.x = clampf(player.position.x, WORLD.position.x + inset, WORLD.position.x + WORLD.size.x - inset)
 	player.position.y = clampf(player.position.y, WORLD.position.y + inset, WORLD.position.y + WORLD.size.y - inset)
 
-	nearest_poi = _nearest_poi()
-	if nearest_poi.is_empty():
-		if fight_active or fight_outcome != "":
-			prompt_label.text = ""
-		else:
-			prompt_label.text = "Walk the street. Find the night vendor and the alley dumpster."
-	else:
-		prompt_label.text = str(nearest_poi["hint"])
-
+	# The street is peaceful by default: the fight only runs once the player has chosen to
+	# confront the goons. Walking past them never starts anything.
 	_update_fight(_delta)
 	_update_aim_line()
+
+	# The street life holds still and ducks while the optional fight is live, then resumes.
+	street_life.set_alert(fight_active and fight_outcome == "")
+	street_life.tick(_delta)
+
+	nearest_poi = _nearest_poi()
+	var enemy := _nearest_enemy()
+	var walker := _nearest_walker()
+	if not nearest_poi.is_empty():
+		prompt_label.text = str(nearest_poi["hint"])
+	elif fight_active and fight_outcome == "":
+		prompt_label.text = ""
+	elif not enemy.is_empty() and fight_outcome == "":
+		prompt_label.text = "E — confront the goons (optional fight)"
+	elif not enemy.is_empty():
+		prompt_label.text = "The goons on the corner are down."
+	elif not walker.is_empty():
+		prompt_label.text = "E — watch " + str(walker["name"])
+	else:
+		prompt_label.text = "Walk the street — talk to the vendor, inspect the alley, watch the night move."
 
 
 func _nearest_poi() -> Dictionary:
@@ -420,6 +433,23 @@ func _nearest_poi() -> Dictionary:
 		var distance: float = player.position.distance_to(poi["position"])
 		if distance <= best_distance:
 			best = poi
+			best_distance = distance
+	return best
+
+
+func _nearest_walker() -> Dictionary:
+	return street_life.nearest(player.position)
+
+
+func _nearest_enemy() -> Dictionary:
+	var best: Dictionary = {}
+	var best_distance := INTERACT_RADIUS
+	for enemy in enemies:
+		if int(enemy["hp"]) <= 0:
+			continue
+		var distance: float = player.position.distance_to(enemy["position"])
+		if distance <= best_distance:
+			best = enemy
 			best_distance = distance
 	return best
 
@@ -464,10 +494,29 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
-	if nearest_poi.is_empty():
-		state.add_journal("Nothing within reach.")
+	nearest_poi = _nearest_poi()
+	if not nearest_poi.is_empty():
+		_interact_with_poi(nearest_poi)
 		return
-	var poi := nearest_poi
+	var enemy := _nearest_enemy()
+	if not enemy.is_empty():
+		# The fight is an optional encounter: it starts here, on the player's choice, and
+		# never from walking past the goons.
+		if fight_outcome == "":
+			_start_fight()
+		else:
+			state.add_journal("The goons on the corner are down.")
+		return
+	var walker := _nearest_walker()
+	if not walker.is_empty():
+		var note: String = street_life.observe(str(walker["name"]))
+		if not note.is_empty():
+			state.add_journal(note)
+		return
+	state.add_journal("Nothing within reach.")
+
+
+func _interact_with_poi(poi: Dictionary) -> void:
 	if str(poi["kind"]) == "npc":
 		if not state.start_dialogue(str(poi["id"])):
 			state.add_journal("They have nothing to say.")
@@ -641,6 +690,8 @@ func _spawn_shot(from: Vector2, velocity: Vector2, from_player: bool) -> void:
 
 
 func _fire() -> bool:
+	if not fight_active:
+		return false
 	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
 		return false
 	if journal_panel != null and journal_panel.visible:
@@ -648,13 +699,14 @@ func _fire() -> bool:
 	if fire_cooldown > 0.0:
 		return false
 	fire_cooldown = FIRE_COOLDOWN
-	fight_active = true
 	var dir: Vector2 = aim_direction.normalized() if aim_direction.length() > 0.0 else Vector2.RIGHT
 	_spawn_shot(player.position + dir * 14.0, dir * SHOT_SPEED, true)
 	return true
 
 
 func _dodge() -> bool:
+	if not fight_active:
+		return false
 	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
 		return false
 	if dodge_cooldown > 0.0:
@@ -728,8 +780,6 @@ func _update_fight(delta: float) -> void:
 		enemy["cooldown"] = maxf(0.0, float(enemy["cooldown"]) - delta)
 		var enemy_pos: Vector2 = enemy["position"]
 		var to_player := player.position - enemy_pos
-		if not fight_active and to_player.length() <= ENEMY_AGGRO_RANGE:
-			fight_active = true
 		if fight_active:
 			if to_player.length() > 1.0:
 				var next: Vector2 = enemy_pos + to_player.normalized() * ENEMY_SPEED * delta
@@ -745,6 +795,7 @@ func _update_fight(delta: float) -> void:
 
 	if fight_outcome == "" and fight_active and _living_enemies() == 0:
 		fight_outcome = "won"
+		street_life.set_alert(false)
 	_update_fight_hud()
 
 
@@ -758,6 +809,7 @@ func _lose_fight() -> void:
 	if fight_outcome == "lost":
 		return
 	fight_outcome = "lost"
+	street_life.set_alert(false)
 	dodge_timer = 0.0
 	player.velocity = Vector2.ZERO
 	fight_panel.visible = true
@@ -770,6 +822,11 @@ func _update_fight_hud() -> void:
 	hp_label.text = "HP %d/%d" % [player_hp, PLAYER_MAX_HP]
 	hp_label.add_theme_color_override("font_color", COLOUR_HP_LOW if player_hp <= 2 else COLOUR_HP)
 	var living := _living_enemies()
+	# Peaceful default: no HP, no hostile count and no fight hints on the HUD until the
+	# optional encounter has actually started.
+	var fighting := fight_active or fight_outcome != ""
+	hp_label.visible = fighting
+	fight_label.visible = fighting
 	if fight_outcome == "won":
 		fight_label.text = "Street clear — the goons are down."
 	elif fight_outcome == "lost":
@@ -777,12 +834,23 @@ func _update_fight_hud() -> void:
 	elif fight_active:
 		fight_label.text = "Fight! %d hostile(s) left · click — fire · Space — dodge" % living
 	else:
-		fight_label.text = "Goons: %d on the street — they have not noticed you." % living
+		fight_label.text = ""
+
+
+## Start the optional goon encounter. Only _interact() calls this — the player has to walk
+## up to a goon and press E. Nothing triggers it from movement or from firing.
+func _start_fight() -> void:
+	if fight_active or fight_outcome != "":
+		return
+	fight_active = true
+	street_life.set_alert(true)
+	_update_fight_hud()
 
 
 func _update_aim_line() -> void:
 	if aim_line == null:
 		return
+	aim_line.visible = fight_active and fight_outcome == ""
 	var dir: Vector2 = aim_direction.normalized() if aim_direction.length() > 0.0 else Vector2.RIGHT
 	aim_line.set_point_position(0, player.position + dir * 16.0)
 	aim_line.set_point_position(1, player.position + dir * 48.0)

@@ -31,10 +31,10 @@ godot --path . res://scenes/main.tscn
 | Key | Action |
 |---|---|
 | WASD / arrow keys | walk |
-| Mouse | aim (the line from Harri points where the gun points) |
-| Left click | fire (starts the optional shoot-out) |
-| Space | dodge (a short invulnerable dash) |
-| E | interact (talk / inspect) when the prompt names something in reach |
+| Mouse | aim — only inside the optional fight encounter |
+| Left click | fire — only inside the optional fight encounter |
+| Space | dodge (a short invulnerable dash) — only inside the optional fight encounter |
+| E | interact: talk, inspect, watch a passer-by, or confront a goon |
 | 1–9 | pick a dialogue choice |
 | J | journal (clues, notes, objective) |
 | F5 | save to `user://romppainen_street_save.json` |
@@ -63,17 +63,20 @@ people and three objects:
   (`street_life.gd`).
 
 The world reacts a little, not at all mechanically: the street never needs the gun, the HUD does not
-advertise it, and a fight starts only if you fire or a goon walks into you.
+advertise it, and the fight layer starts only when you choose the encounter.
 
 ## The optional street fight (#1365)
 
-The street also carries a tiny top-down shoot-out — Deadeye Deepfake Simulacrum's *look*, applied as
-a layer rather than a pitch: one screen, a few pixels, no tutorial. It sits on top of the #1350 slice
-without touching the case model.
+The street is a small top-down adventure first — DDS-like in spirit: one screen, a few pixels, no
+tutorial. The fight sits on top of the #1350 slice without touching the case model and is optional:
+the street is peaceful unless you choose the encounter.
 
-- **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
-  dumpster. They stay idle (`Goons: 3 on the street — they have not noticed you.`). The fight starts
-  when you fire your first shot or when a goon notices you (within about 150 px).
+- **The street starts peaceful.** Walking past the goons, standing next to them, or clicking on
+  the street starts nothing. The HUD shows no HP and no hostile count until the encounter is on;
+  the detective path (vendor, dumpster, two clues, ending) needs no fight.
+- **Starting it:** walk to a goon (red square on the far side of the street) and press **E** —
+  `E — confront the goons (optional fight)`. While the encounter is on, the HUD shows HP and the
+  hostiles left.
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.
@@ -82,6 +85,18 @@ without touching the case model.
   downed shows a retry panel; **R** restarts the street at once.
 - **The case stays independent:** the fight pauses while a dialogue is open and on the ending
   overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
+
+## Street life (#1365)
+
+A light peaceful simulation layer: three pedestrians (Aino, Pekka, Leena — small coloured squares
+with their names) walk their own fixed waypoint rounds along the open pavement and never shoot.
+They are deterministic (no RNG, no physics).
+
+- Walk up to one and press **E** (`E — watch Aino`): the observation goes to the journal as a
+  short note. It never adds a clue or advances the case.
+- While the optional fight is live they stop and duck; they resume their rounds after it is won
+  or lost.
+- Paths avoid the buildings and stay in the world (checked by `tests/godot/test_street_life.gd`).
 
 The earlier five-drone arcade (`street_fire.gd`, from the first half of #1365) is no longer wired
 into the street (24 December 2026): the goon layer above is the one fight layer the scene uses.
@@ -149,8 +164,8 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, five interactables (two NPCs, three objects), one ending — plus the optional #1365 street
-  fight (three goons, no other combat).
+- One map, five interactables (two NPCs, three objects), three pedestrians, one ending — plus the
+  optional #1365 street fight (three goons, no other combat).
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

@@ -59,6 +59,6 @@ func test_the_launch_hud_does_not_advertise_the_gun() -> void:
 	var goal: Label = scene.get("goal_label")
 	var fight: Label = scene.get("fight_label")
 	check(not goal.text.to_lower().contains("shoot"), "the goal line does not pitch shooting")
-	check(not fight.text.to_lower().contains("click"), "the idle fight line does not order a shot")
-	check(fight.text.contains("not noticed you"), "the idle fight line says the goons are calm")
+	check(not fight.visible, "the idle fight line is hidden until the encounter is chosen")
+	check(not bool(scene.get("hp_label").visible), "the HUD shows no HP until the encounter is chosen")
 	scene.free()

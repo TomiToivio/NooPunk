@@ -82,3 +82,50 @@ func test_the_street_scene_has_the_life_layer() -> void:
 	tree.root.add_child(scene)
 	check(scene.get("street_life") != null, "the street builds the street_life node")
 	scene.queue_free()
+
+
+func test_watching_a_walker_writes_a_journal_note_not_a_clue() -> void:
+	var packed: PackedScene = load("res://scenes/romppainen/street.tscn")
+	var scene: Node = packed.instantiate()
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	tree.root.add_child(scene)
+	var state: NooPunkCaseState = scene.get("state")
+	var player: Node2D = scene.get("player")
+	var life: Node = scene.get("street_life")
+	var walker: Dictionary = (life.walkers as Array)[0]
+	player.position = walker["position"]
+	scene.call("_interact")
+	check_eq(state.journal.size(), 1, "watching a walker writes one journal line")
+	check_eq(state.clues.size(), 0, "watching a walker never drops a clue")
+	check(not state.finished, "the case does not advance from watching")
+	scene.call("_interact")
+	check_eq(state.journal.size(), 1, "watching the same walker again adds nothing")
+	scene.queue_free()
+
+
+func test_the_optional_fight_quiets_the_street_life() -> void:
+	var packed: PackedScene = load("res://scenes/romppainen/street.tscn")
+	var scene: Node = packed.instantiate()
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	tree.root.add_child(scene)
+	var life: Node = scene.get("street_life")
+	check(not bool(life.alert), "the street is calm by default")
+	scene.call("_start_fight")
+	check(bool(life.alert), "starting the encounter alerts the street")
+	var before: Array = []
+	for walker in life.walkers as Array:
+		before.append(walker["position"])
+	life.tick(1.0)
+	var moved := false
+	for i in (life.walkers as Array).size():
+		if life.walkers[i]["position"] != before[i]:
+			moved = true
+	check(not moved, "alarmed walkers hold still")
+	life.set_alert(false)
+	life.tick(1.0)
+	var walks_again := false
+	for i in (life.walkers as Array).size():
+		if life.walkers[i]["position"] != before[i]:
+			walks_again = true
+	check(walks_again, "they walk again once the alert ends")
+	scene.queue_free()
