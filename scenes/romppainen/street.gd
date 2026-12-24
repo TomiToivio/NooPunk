@@ -1,9 +1,11 @@
 extends Node2D
-## Street shooter (#1365) with the optional detective case (#1350).
+## Street slice (#1365): a top-down adventure in fictional 2045 Helsinki.
 ##
-## A Blade-Runner-ish top-down street in fictional 2045 Helsinki. Etsivä Harri Romppainen walks,
-## talks to one invented NPC, inspects one object, collects two clues and closes one tiny synthetic
-## case. Left mouse starts the drone round and fires. No RPG rules, no ABSS, no network, no LLM.
+## The Deadeye Deepfake Simulacrum reference is the *look*: a super-simple top-down pixel street.
+## The game is simulation and adventure first — Etsivä Harri Romppainen walks around, talks to
+## people, inspects things on the kerb, and does small jobs without firing a shot. The shoot-out
+## is one optional layer: it starts only if the player fires or a goon notices him, it is never
+## the pitch and never a gate on the case. No RPG rules, no ABSS, no network, no LLM.
 ##
 ## This script is presentation and input only. The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
@@ -34,10 +36,10 @@ const COLOUR_OBJECT := Color("9cffb1")
 const COLOUR_TEXT := Color("d7dbe6")
 const COLOUR_DIM := Color("8892a6")
 
-## Fight layer (#1365): a tiny top-down shoot-out on the same street.
-## Move with WASD/arrows, aim with the mouse, click to fire, Space to dodge.
-## Buildings are cover; three goons spawn away from the detective path so the
-## #1350 case stays playable with the fight paused (in dialogue / on the ending).
+## Optional shoot-out layer (#1365): a tiny top-down fight on the same street, there if you
+## want it. Click to fire, Space to dodge, buildings are cover. Three goons spawn away from
+## the detective path and stay idle until fired on or approached, so walking and talking
+## never requires a gun; the case pauses in dialogue and on the ending.
 const PLAYER_MAX_HP := 5
 const ENEMY_HP := 2
 const SHOT_SPEED := 620.0
@@ -94,11 +96,31 @@ const POINTS_OF_INTEREST := [
 		"colour": COLOUR_OBJECT,
 		"hint": "E — inspect the overflowing dumpster",
 	},
+	{
+		"id": "neighbour",
+		"kind": "npc",
+		"position": Vector2(150.0, 400.0),
+		"colour": COLOUR_VENDOR,
+		"hint": "E — talk to the man in the doorway",
+	},
+	{
+		"id": "tram_stop",
+		"kind": "object",
+		"position": Vector2(600.0, 345.0),
+		"colour": COLOUR_OBJECT,
+		"hint": "E — read the night tram stop",
+	},
+	{
+		"id": "kiosk",
+		"kind": "object",
+		"position": Vector2(1010.0, 420.0),
+		"colour": COLOUR_OBJECT,
+		"hint": "E — look at the shuttered kiosk",
+	},
 ]
 
-const StreetFire := preload("res://scenes/romppainen/street_fire.gd")
-var arcade := StreetFire.new()
-var trigger := false
+const StreetLife := preload("res://scenes/romppainen/street_life.gd")
+var life: Node2D
 var state: NooPunkCaseState
 var player: CharacterBody2D
 var nearest_poi: Dictionary = {}
@@ -137,9 +159,10 @@ var aim_line: Line2D
 func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
+	life = StreetLife.new()
+	life.setup(WORLD)
+	add_child(life)
 	_build_player()
-	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
-	add_child(arcade)
 	_build_interface()
 	_build_fight()
 	state.state_changed.connect(_refresh)
@@ -359,18 +382,9 @@ func _make_panel(parent: Node, rect: Rect2) -> PanelContainer:
 
 # -- loop ----------------------------------------------------------------------------------
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not state.in_dialogue() and not journal_panel.visible and not state.finished:
-			trigger = true
-
-
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if state == null or state.in_dialogue() or state.finished or journal_panel.visible:
 		player.velocity = Vector2.ZERO
-		return
-	if arcade.phase == StreetFire.Phase.DOWN:
-		arcade.tick(_delta, player.position, get_global_mouse_position(), false)
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if direction.is_zero_approx():
@@ -386,28 +400,14 @@ func _physics_process(_delta: float) -> void:
 	player.position.x = clampf(player.position.x, WORLD.position.x + inset, WORLD.position.x + WORLD.size.x - inset)
 	player.position.y = clampf(player.position.y, WORLD.position.y + inset, WORLD.position.y + WORLD.size.y - inset)
 
-	var was_live := arcade.phase == StreetFire.Phase.LIVE
-	arcade.tick(_delta, player.position, get_global_mouse_position(),
-		trigger or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-	trigger = false
-	if arcade.phase == StreetFire.Phase.LIVE:
-		clue_label.text = "WASD / arrows — move   ·   Mouse — aim and fire   ·   R — restart"
-		goal_label.text = "NOÖPUNK   /   HP %d   /   DRONES %d" % [arcade.hp, arcade.drones.size()]
-		prompt_label.text = "Dodge pink fire   ·   Gold means firing   ·   Buildings stop shots"
-		return
-	if arcade.phase == StreetFire.Phase.DOWN:
-		goal_label.text = "SIGNAL LOST   /   R to restart"
-		prompt_label.text = ""
-		return
-	if arcade.phase == StreetFire.Phase.CLEAR:
-		if was_live:
-			_refresh()
-			goal_label.text = "STREET CLEAR   /   R to replay   ·   E to investigate"
+	life.tick(delta, player.position)
+
 	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
-		prompt_label.text = "Find the night vendor and the alley dumpster."
-		if arcade.phase == StreetFire.Phase.READY:
-			prompt_label.text = "Aim with mouse   ·   Hold left click to start and fire   ·   Drop all five drones"
+		if fight_active or fight_outcome != "":
+			prompt_label.text = ""
+		else:
+			prompt_label.text = "Walk the street. Find the night vendor and the alley dumpster."
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
 
@@ -434,8 +434,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("restart_game"):
 		get_tree().reload_current_scene()
-		return
-	if arcade.phase in [StreetFire.Phase.LIVE, StreetFire.Phase.DOWN]:
 		return
 	if event.is_action_pressed("save_case"):
 		_save()
@@ -507,7 +505,7 @@ func _refresh() -> void:
 	for clue_id in required:
 		var mark := "✓" if state.has_clue(str(clue_id)) else "·"
 		goal_lines.append("%s %s" % [mark, state.clue_label(str(clue_id))])
-	goal_label.text = "NOÖPUNK   /   HELSINKI 2045   /   Left click to shoot"
+	goal_label.text = "NOÖPUNK   /   HELSINKI 2045"
 	if not state.clues.is_empty() or state.in_dialogue():
 		goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
 	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
@@ -781,7 +779,7 @@ func _update_fight_hud() -> void:
 	elif fight_active:
 		fight_label.text = "Fight! %d hostile(s) left · click — fire · Space — dodge" % living
 	else:
-		fight_label.text = "Goons: %d · click — fire · Space — dodge · buildings are cover" % living
+		fight_label.text = "Goons: %d on the street — they have not noticed you." % living
 
 
 func _update_aim_line() -> void:

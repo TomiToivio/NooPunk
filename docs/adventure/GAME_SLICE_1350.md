@@ -1,8 +1,11 @@
 # Playable platform slice — runbook (#1350)
 
 The first playable NoöPunk game platform: a small top-down cyberpunk street in a fictional 2045
-Helsinki, with **Etsivä Harri Romppainen** as a visible, controllable character. Walk, talk to one
-invented vendor, inspect one dumpster, collect two clues and close one tiny case.
+Helsinki, with **Etsivä Harri Romppainen** as a visible, controllable character. The reference from
+Deadeye Deepfake Simulacrum is the *look* — a very simple top-down pixel street — not a pitch for a
+shooter: this is a simulation and adventure slice where Harri walks around doing things. He talks to
+people, reads what is on the kerb, takes notes, and the small case is one job among them. The
+shoot-out is an optional layer, never the price of entry.
 
 **Everything in the case is a synthetic development fixture, not canon.** The case file says so in data
 (`development_fixture: true`, `canon: false`); the detective's real first case is Tomi's to write. No
@@ -29,7 +32,7 @@ godot --path . res://scenes/main.tscn
 |---|---|
 | WASD / arrow keys | walk |
 | Mouse | aim (the line from Harri points where the gun points) |
-| Left click | fire |
+| Left click | fire (starts the optional shoot-out) |
 | Space | dodge (a short invulnerable dash) |
 | E | interact (talk / inspect) when the prompt names something in reach |
 | 1–9 | pick a dialogue choice |
@@ -46,14 +49,30 @@ godot --path . res://scenes/main.tscn
 - **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
 - With both clues the ending appears; **R** restarts.
 
-## The street fight (#1365)
+## What else is on the street (24 December 2026)
 
-The street is also a tiny top-down shoot-out — DDS-like in spirit: one screen, a few pixels, no
-tutorial. It sits on top of the #1350 slice without touching the case model.
+Walking around is the game; the case is one reason to do it. Five things answer to **E** — two
+people and three objects:
+
+- **The man in the doorway** (west side): a neighbour with two or three sentences about the night.
+  He adds a journal note, not a clue — the case can be closed without ever talking to him.
+- **The 4N night tram stop** (middle of the street): a timetable from 2019; the 4N is not coming.
+- **The shuttered kiosk** (east side): a note that says `BACK IN 10`, dated two years ago.
+- **Passers-by** walk three fixed lanes of the street, turn at the end, and stop to look when Harri
+  comes close. They are pure street life: no health, no inventory, no damage (`street_life.gd`).
+
+The world reacts a little, not at all mechanically: the street never needs the gun, the HUD does not
+advertise it, and a fight starts only if you fire or a goon walks into you.
+
+## The optional street fight (#1365)
+
+The street also carries a tiny top-down shoot-out — Deadeye Deepfake Simulacrum's *look*, applied as
+a layer rather than a pitch: one screen, a few pixels, no tutorial. It sits on top of the #1350 slice
+without touching the case model.
 
 - **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
-  dumpster. The fight starts when you fire your first shot or when a goon notices you (within
-  about 150 px).
+  dumpster. They stay idle (`Goons: 3 on the street — they have not noticed you.`). The fight starts
+  when you fire your first shot or when a goon notices you (within about 150 px).
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.
@@ -62,6 +81,10 @@ tutorial. It sits on top of the #1350 slice without touching the case model.
   downed shows a retry panel; **R** restarts the street at once.
 - **The case stays independent:** the fight pauses while a dialogue is open and on the ending
   overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
+
+The earlier five-drone arcade (`street_fire.gd`, from the first half of #1365) was a second, parallel
+fight implementation in the same scene. It was removed on 24 December 2026 so the street has exactly
+one fight layer — the three-goon one above.
 
 ## Windowed playtest — 19 December 2026
 
@@ -126,7 +149,8 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, one NPC, one object, one ending — plus the #1365 street fight (three goons, no other combat).
+- One map, five interactables (two NPCs, three objects), one ending — plus the optional #1365 street
+  fight (three goons, no other combat).
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

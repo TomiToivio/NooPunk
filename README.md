@@ -1,20 +1,22 @@
 # NoöPunk — Game First
 
-**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **shooter first**.
+**NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** The current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **adventure first**: a very simple top-down street in the look of Deadeye Deepfake Simulacrum, with Romppainen walking around doing things — and layers added one at a time. The shoot-out is one optional layer, not the pitch.
 
 ## Play the Helsinki street
 
-Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Aim with the mouse. Left click wakes five security drones and fires. Hold to keep firing. A gold flash warns of a shot. Dodge the pink rounds or duck behind buildings. Three hits end the run. R restarts the entire street, including unsaved case progress.
+Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the shuttered kiosk and the night tram stop. Talk, look, and press J to read the journal. Passers-by walk the lane and stop to look at you.
 
-The round is a noncanonical gameplay test. You can investigate before firing or after winning. Walk up to the noodle vendor or dumpster and press E. The [case controls](docs/adventure/GAME_SLICE_1350.md) work outside combat. Saves cover the case only. The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
+The street also has an optional shoot-out layer: left click fires and wakes three goons, Space dodges, buildings are cover, R restarts the street. Nothing about the case, the talking or the walking requires it — the shoot-out starts only if you fire or a goon notices you.
+
+The round is a noncanonical gameplay test. The [case controls](docs/adventure/GAME_SLICE_1350.md) work outside combat. Saves cover the case only. The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
 
 ## Keep the loop small
 
-Deadeye Deepfake Simulacrum is the main reference for simplicity and depth. Cyberpunk 2077 inspires the world. Nivalis, Cloudpunk and Shadows of Doubt suggest everyday life, street-level work and investigation. Spend the art budget on legible silhouettes, colour and movement. Let code, writing and social simulation give the street depth.
+Deadeye Deepfake Simulacrum is the main reference for the look: simple top-down graphics and increasing layers. Cyberpunk 2077 inspires the world. Nivalis, Cloudpunk and Shadows of Doubt suggest everyday life, street-level work and investigation. Spend the art budget on legible silhouettes, colour and movement. Let code, writing and social simulation give the street depth.
 
 Playtest one new decision at a time. For example, a drone might yield a clue, accept a hack or change a faction’s opinion of Harri. Keep adventure, RPG and simulation systems optional. See the [original brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
 
-Run the combat smoke test with `godot --headless --fixed-fps 60 --script tools/street_fire_smoke.gd`.
+Run the headless tests with `bash tools/godot_smoke.sh`.
 
 ## ABSS — preserved optional layer
 

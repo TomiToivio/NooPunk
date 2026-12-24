@@ -9,7 +9,8 @@
     "skills": { "Observation": 1, "Streetwise": 1 }
   },
   "npcs": [
-    { "id": "noodle_vendor", "name": "Ilona, the night noodle vendor" }
+    { "id": "noodle_vendor", "name": "Ilona, the night noodle vendor" },
+    { "id": "neighbour", "name": "The man in the doorway" }
   ],
   "objects": [
     {
@@ -18,6 +19,20 @@
       "effects": [
         { "clue": "synthetic_receipt" },
         { "journal": "A synth-noodle receipt, stamped 03:12, under the dumpster lid." }
+      ]
+    },
+    {
+      "id": "tram_stop",
+      "label": "The 4N night tram stop",
+      "effects": [
+        { "journal": "The 4N night tram stop. The timetable is a 2019 printout; the 4N is not coming." }
+      ]
+    },
+    {
+      "id": "kiosk",
+      "label": "The shuttered kiosk",
+      "effects": [
+        { "journal": "The kiosk hatch is shuttered. A hand-written note says BACK IN 10 — dated two years ago." }
       ]
     }
   ],
