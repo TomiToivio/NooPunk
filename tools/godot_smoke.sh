@@ -52,5 +52,8 @@ echo "== platform slice play smoke =="
 echo "== platform slice keyboard play (arrow keys, walk, restart, collision) =="
 "$GODOT" --headless --path . --fixed-fps 60 --script res://tools/street_keys.gd || exit 1
 
+echo "== platform slice fight smoke (click to fire, goons down, dodge, retry panel) =="
+"$GODOT" --headless --path . --fixed-fps 60 --script res://tools/street_fight_smoke.gd || exit 1
+
 echo "== interaction smoke =="
 "$GODOT" --headless --path . --script res://tools/ward_integration.gd || exit 1
