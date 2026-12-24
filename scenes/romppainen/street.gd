@@ -96,11 +96,8 @@ const POINTS_OF_INTEREST := [
 	},
 ]
 
-const StreetFire := preload("res://scenes/romppainen/street_fire.gd")
 const StreetLife := preload("res://scenes/romppainen/street_life.gd")
-var arcade := StreetFire.new()
 var street_life: Node2D
-var trigger := false
 var state: NooPunkCaseState
 var player: CharacterBody2D
 var nearest_poi: Dictionary = {}
@@ -140,8 +137,6 @@ func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
 	_build_player()
-	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
-	add_child(arcade)
 	street_life = StreetLife.new()
 	add_child(street_life)
 	_build_interface()
@@ -363,18 +358,9 @@ func _make_panel(parent: Node, rect: Rect2) -> PanelContainer:
 
 # -- loop ----------------------------------------------------------------------------------
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not state.in_dialogue() and not journal_panel.visible and not state.finished:
-			trigger = true
-
-
 func _physics_process(_delta: float) -> void:
 	if state == null or state.in_dialogue() or state.finished or journal_panel.visible:
 		player.velocity = Vector2.ZERO
-		return
-	if arcade.phase == StreetFire.Phase.DOWN:
-		arcade.tick(_delta, player.position, get_global_mouse_position(), false)
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if direction.is_zero_approx():
@@ -391,28 +377,9 @@ func _physics_process(_delta: float) -> void:
 	player.position.x = clampf(player.position.x, WORLD.position.x + inset, WORLD.position.x + WORLD.size.x - inset)
 	player.position.y = clampf(player.position.y, WORLD.position.y + inset, WORLD.position.y + WORLD.size.y - inset)
 
-	var was_live := arcade.phase == StreetFire.Phase.LIVE
-	arcade.tick(_delta, player.position, get_global_mouse_position(),
-		trigger or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
-	trigger = false
-	if arcade.phase == StreetFire.Phase.LIVE:
-		clue_label.text = "WASD / arrows — move   ·   Mouse — aim and fire   ·   R — restart"
-		goal_label.text = "NOÖPUNK   /   HP %d   /   DRONES %d" % [arcade.hp, arcade.drones.size()]
-		prompt_label.text = "Dodge pink fire   ·   Gold means firing   ·   Buildings stop shots"
-		return
-	if arcade.phase == StreetFire.Phase.DOWN:
-		goal_label.text = "SIGNAL LOST   /   R to restart"
-		prompt_label.text = ""
-		return
-	if arcade.phase == StreetFire.Phase.CLEAR:
-		if was_live:
-			_refresh()
-			goal_label.text = "STREET CLEAR   /   R to replay   ·   E to investigate"
 	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
 		prompt_label.text = "Find the night vendor and the alley dumpster."
-		if arcade.phase == StreetFire.Phase.READY:
-			prompt_label.text = "Aim with mouse   ·   Hold left click to start and fire   ·   Drop all five drones"
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
 
@@ -439,8 +406,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("restart_game"):
 		get_tree().reload_current_scene()
-		return
-	if arcade.phase in [StreetFire.Phase.LIVE, StreetFire.Phase.DOWN]:
 		return
 	if event.is_action_pressed("save_case"):
 		_save()
