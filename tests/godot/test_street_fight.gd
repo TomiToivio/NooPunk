@@ -15,6 +15,7 @@ func _scene_in_tree() -> Node:
 	var scene: Node = packed.instantiate()
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	tree.root.add_child(scene)
+	scene.call("_set_sparring", true)
 	return scene
 
 

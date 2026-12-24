@@ -31,16 +31,17 @@ godot --path . res://scenes/main.tscn
 | Key | Action |
 |---|---|
 | WASD / arrow keys | walk |
+| F / G | opt into drones / sparring while walking |
 | Mouse | aim (the line from Harri points where the gun points) |
-| Left click | fire (starts the optional shoot-out) |
-| Space | dodge (a short invulnerable dash) |
+| Left click | fire during a drill |
+| Space | in sparring, dodge (a short invulnerable dash) |
 | E | interact (talk / inspect) when the prompt names something in reach |
 | 1–9 | pick a dialogue choice |
 | J | journal (clues, notes, objective) |
 | F5 | save to `user://romppainen_street_save.json` |
 | F6 | load that save |
-| R | restart the case (or retry the street after a lost fight) |
-| Esc | close the dialogue or the journal |
+| R | restart the case while exploring, retry during a drill |
+| Esc | close dialogue or journal, or leave a drill with clues intact |
 
 ## The tiny case
 
@@ -51,8 +52,7 @@ godot --path . res://scenes/main.tscn
 
 ## What else is on the street (24 December 2026)
 
-Walking around is the game; the case is one reason to do it. Five things answer to **E** — two
-people and three objects:
+Beyond the two case clues, Harri can explore the rest of the block.
 
 - **The man in the doorway** (west side): a neighbour with two or three sentences about the night.
   He adds a journal note, not a clue — the case can be closed without ever talking to him.
@@ -62,29 +62,24 @@ people and three objects:
   never shoot. They are pure street life: no health, no inventory, no damage, no case state
   (`street_life.gd`).
 
-The world reacts a little, not at all mechanically: the street never needs the gun, the HUD does not
-advertise it, and a fight starts only if you fire or a goon walks into you.
+## Street life and optional drills (#1365)
 
-## The optional street fight (#1365)
+Walk to the signal at the zebra crossing. E gives the waiting pedestrian a green light early. The lights also change on their own. This activity has no effect on evidence.
 
-The street also carries a tiny top-down shoot-out — Deadeye Deepfake Simulacrum's *look*, applied as
-a layer rather than a pitch: one screen, a few pixels, no tutorial. It sits on top of the #1350 slice
-without touching the case model.
+Walking near a spawn point and clicking on the street are safe. F starts a five-drone drill with three HP and continuous fire while holding the mouse button. Clearing the drones returns you to exploration. G starts the separate sparring exercise described below.
 
 - **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
-  dumpster. They stay idle (`Goons: 3 on the street — they have not noticed you.`). The fight starts
-  when you fire your first shot or when a goon notices you (within about 150 px).
+  dumpster. The fight starts when you fire your first shot or when a goon notices you (within
+  about 150 px).
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.
 - **Dodge:** Space is a short dash with a 1 s cooldown; while dodging, shots pass through you.
-- **Finish or lose:** downing all three shows *Street clear* — the case stays playable. Being
-  downed shows a retry panel; **R** restarts the street at once.
-- **The case stays independent:** the fight pauses while a dialogue is open and on the ending
-  overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
+- Downing all three shows *Street clear*. Esc leaves sparring, including after defeat. R retries without clearing evidence.
 
-The earlier five-drone arcade (`street_fire.gd`, from the first half of #1365) is no longer wired
-into the street (24 December 2026): the goon layer above is the one fight layer the scene uses.
+<!-- Collaborative edit by Tomi Toivio (tomi.toivio@helsinki.fi) + LaclauGPT + Language + Internet.
+AI (愛) - Don't Collapse The Wave Function!
+-->
 
 ## Windowed playtest — 19 December 2026
 
@@ -149,8 +144,7 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, five interactables (two NPCs, three objects), one ending — plus the optional #1365 street
-  fight (three goons, no other combat).
+- One map, six interactables, one ending and two optional drills.
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

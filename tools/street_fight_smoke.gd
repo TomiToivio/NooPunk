@@ -56,6 +56,10 @@ func _play() -> void:
 	await scene_changed
 	await physics_frame
 	var scene := current_scene
+	_click()
+	await _wait(3)
+	_check(scene.enemies.is_empty() and scene.shots.is_empty(), "No surprise fight")
+	_key(KEY_G)
 
 	_check((scene.get("enemies") as Array).size() == 3, "three goons spawn")
 	_check(int(scene.get("player_hp")) == 5, "the player starts at 5 HP")
@@ -109,7 +113,14 @@ func _play() -> void:
 	_check(str(scene.get("fight_outcome")) == "lost", "the fight is marked lost")
 	_check(bool(scene.get("fight_panel").visible), "the retry panel is up")
 
-	print("STREET_FIGHT_OK outcome=%s hp=%d" % [str(scene.get("fight_outcome")), int(scene.get("player_hp"))])
+	_key(KEY_R)
+	_check(scene.player_hp == 5 and scene.enemies.size() == 3 and scene.shots.is_empty(), "Fresh sparring round")
+	_key(KEY_ESCAPE)
+	await _wait(2)
+	_check(not scene.sparring and not scene.fight_panel.visible and scene.enemies.is_empty(), "Leave after retry")
+	for failure in failures:
+		push_error(failure)
+	print("STREET_FIGHT failures=", failures.size())
 	quit(1 if not failures.is_empty() else 0)
 
 

@@ -16,15 +16,15 @@ func _scene_in_tree() -> Node:
 	return scene
 
 
-func test_the_street_has_five_interactables() -> void:
+func test_the_street_has_six_interactables() -> void:
 	var scene := _scene_in_tree()
 	var constants: Dictionary = scene.get_script().get_script_constant_map()
 	var pois: Array = constants["POINTS_OF_INTEREST"]
-	check_eq(pois.size(), 5, "five things answer to E on the street")
+	check_eq(pois.size(), 6, "six things answer to E on the street")
 	var ids: Array[String] = []
 	for poi in pois:
 		ids.append(str(poi["id"]))
-	for expected in ["noodle_vendor", "dumpster", "neighbour", "tram_stop", "kiosk"]:
+	for expected in ["noodle_vendor", "dumpster", "neighbour", "tram_stop", "kiosk", "crossing"]:
 		check(ids.has(expected), "the street lists " + expected)
 	scene.free()
 
@@ -60,5 +60,5 @@ func test_the_launch_hud_does_not_advertise_the_gun() -> void:
 	var fight: Label = scene.get("fight_label")
 	check(not goal.text.to_lower().contains("shoot"), "the goal line does not pitch shooting")
 	check(not fight.text.to_lower().contains("click"), "the idle fight line does not order a shot")
-	check(fight.text.contains("not noticed you"), "the idle fight line says the goons are calm")
+	check(not fight.visible and scene.enemies.is_empty(), "No opponents or combat HUD while exploring")
 	scene.free()
