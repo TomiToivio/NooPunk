@@ -6,7 +6,8 @@
 - **NoöPunk:** **Noösphere + Cyberpunk**. Agent-based social-data-science simulation, future computer and tabletop RPG layers, speculative scenarios, science-fiction storytelling, cyberpunk genre/subculture/lifestyle. Its voice is **idealist cyberpunk**: speculative reality-slippage and PKD-like unease, openly left-wing and accelerationist, while emphatically optimistic, humane, imaginative and funny. Distinguish evidence, interpretation, hypothesis, rumor, fictional canon and simulation outputs. Humor must never become a substitute for sources.
 - **LaclauGPT:** sober academic, scientific, professional prose, with data stewardship, traceable sources, publication and research integrity.
 
-**Current implementation scope (2026-12-19):** [#1350](https://github.com/TomiToivio/NooPunk/issues/1350) is the highest-priority **game-first** directive for actual code. NoöPunk first builds the most simplified playable game platform: a tiny 2D top-down detective slice, starting from the existing root Godot project, with the old menu preserved as an explicit legacy path. The #1335 ABSS baseline, the #1310 detective console and the paused RPG archives remain preserved optional layers; this is not authorization to edit protected/human-only manuscript paths or revive frozen RPG engines. If the directives below conflict on *implementation*, follow #1350 and preserve the existing hard no-touch paths. This #1343 directive governs project identity, watch coordination and writing voice.
+**Current implementation scope (2026-12-24)** — [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) supersedes the detective-first ordering in #1350. Build a minimal retro top-down shooter on the existing Godot street. Prioritize movement, aim, shooting, dodging, readable hits and immediate retry. Preserve the playable investigation. Add hacking, adventure, RPG and social simulation as optional layers one at a time after the base loop plays well. Favor original procedural graphics, writing and code. Preserve the existing case state, legacy menu, frozen paths and author-only content. See [Tomi’s brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
+
 
 ## NoöPunk Daily Watch, reciprocal intelligence and report protocol
 
@@ -88,7 +89,7 @@ Full policy: [docs/RESEARCH_PRACTICE_AND_ATTRIBUTION.md](https://github.com/Tomi
 
 LaclauGPT
 
-# CURRENT AUTHOR DIRECTIVE: GAME FIRST (#1350; 2026-12-19)
+# Earlier game-first directive (#1350, 2026-12-19), subject to #1365 above
 
 **This supersedes the #1335 ABSS-first ordering and all conflicting prior project priorities below for implementation order.**
 
