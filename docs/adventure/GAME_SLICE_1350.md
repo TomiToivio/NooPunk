@@ -68,9 +68,9 @@ Walk to the signal at the zebra crossing. E gives the waiting pedestrian a green
 
 Walking near a spawn point and clicking on the street are safe. F starts a five-drone drill with three HP and continuous fire while holding the mouse button. Clearing the drones returns you to exploration. G starts the separate sparring exercise described below.
 
-- **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
-  dumpster. The fight starts when you fire your first shot or when a goon notices you (within
-  about 150 px).
+Press E near Aino, Pekka or Leena to record one journal observation per person. These notes leave the case unchanged. Walkers duck during sparring and resume their routes after a win, loss or exit.
+
+- Press E at the pink SPARRING sign in the northeast or press G to start the same encounter. Three opponents appear only when you opt in.
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.

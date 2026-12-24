@@ -1,5 +1,5 @@
 extends Node2D
-## Harri explores Helsinki on foot. Only F (drones) or G (sparring) can start a drill.
+## Harri explores Helsinki on foot. F starts drones. G or E at the sparring sign starts sparring.
 ##
 ## The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
@@ -48,7 +48,7 @@ const DODGE_SPEED_FACTOR := 3.4
 const ENEMY_SPEED := 62.0
 const ENEMY_FIRE_COOLDOWN := 1.4
 const ENEMY_FIRE_RANGE := 460.0
-const ENEMY_AGGRO_RANGE := 150.0
+const SPARRING_SIGN := Vector2(1020, 150)
 const PLAYER_HIT_RADIUS := 12.0
 
 const COLOUR_ENEMY := Color("ff5566")
@@ -166,6 +166,7 @@ var aim_line: Line2D
 func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
+	_add_neon("SPARRING", Rect2(SPARRING_SIGN - Vector2(44, 12), Vector2(88, 24)), COLOUR_NEON)
 	_build_player()
 	street_life = StreetLife.new()
 	add_child(street_life)
@@ -426,6 +427,7 @@ func _physics_process(_delta: float) -> void:
 		player.velocity = Vector2.ZERO
 		return
 	if sparring and fight_outcome == "lost":
+		street_life.tick(_delta)
 		return
 	if arcade.phase == StreetFire.Phase.DOWN:
 		arcade.tick(_delta, player.position, get_global_mouse_position(), false)
@@ -467,7 +469,12 @@ func _physics_process(_delta: float) -> void:
 		_refresh()
 	_update_crossing(_delta)
 	nearest_poi = _nearest_poi()
-	if nearest_poi.is_empty():
+	var walker: Dictionary = street_life.nearest(player.position)
+	if nearest_poi.is_empty() and not walker.is_empty():
+		prompt_label.text = "E — watch " + str(walker["name"])
+	elif nearest_poi.is_empty() and player.position.distance_to(SPARRING_SIGN) <= INTERACT_RADIUS:
+		prompt_label.text = "E — start optional sparring   ·   Esc — leave"
+	elif nearest_poi.is_empty():
 		prompt_label.text = "Talk to Ilona at NUUDELIT 24H or inspect the green dumpster."
 		if arcade.phase == StreetFire.Phase.CLEAR:
 			prompt_label.text = "Drill complete   ·   E — investigate   ·   F — repeat drill"
@@ -554,7 +561,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _interact() -> void:
+	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
+		var walker: Dictionary = street_life.nearest(player.position)
+		if not walker.is_empty():
+			var note: String = street_life.observe(str(walker["name"]))
+			if not note.is_empty():
+				state.add_journal(note)
+			return
+		if player.position.distance_to(SPARRING_SIGN) <= INTERACT_RADIUS:
+			_set_sparring(true)
+			return
 		state.add_journal("Nothing within reach.")
 		return
 	var poi := nearest_poi
@@ -702,7 +719,8 @@ func _set_sparring(enabled: bool) -> void:
 		aim_line.queue_free()
 		aim_line = null
 	sparring = enabled
-	fight_active = false
+	fight_active = enabled
+	street_life.set_alert(enabled)
 	fight_outcome = ""
 	player_hp = PLAYER_MAX_HP
 	fire_cooldown = 0.0
@@ -768,6 +786,8 @@ func _spawn_shot(from: Vector2, velocity: Vector2, from_player: bool) -> void:
 
 
 func _fire() -> bool:
+	if not sparring or fight_outcome != "":
+		return false
 	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
 		return false
 	if journal_panel != null and journal_panel.visible:
@@ -775,13 +795,14 @@ func _fire() -> bool:
 	if fire_cooldown > 0.0:
 		return false
 	fire_cooldown = FIRE_COOLDOWN
-	fight_active = true
 	var dir: Vector2 = aim_direction.normalized() if aim_direction.length() > 0.0 else Vector2.RIGHT
 	_spawn_shot(player.position + dir * 14.0, dir * SHOT_SPEED, true)
 	return true
 
 
 func _dodge() -> bool:
+	if not sparring:
+		return false
 	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
 		return false
 	if dodge_cooldown > 0.0:
@@ -853,8 +874,6 @@ func _update_fight(delta: float) -> void:
 		enemy["cooldown"] = maxf(0.0, float(enemy["cooldown"]) - delta)
 		var enemy_pos: Vector2 = enemy["position"]
 		var to_player := player.position - enemy_pos
-		if not fight_active and to_player.length() <= ENEMY_AGGRO_RANGE:
-			fight_active = true
 		if fight_active:
 			if to_player.length() > 1.0:
 				var next: Vector2 = enemy_pos + to_player.normalized() * ENEMY_SPEED * delta
@@ -870,6 +889,7 @@ func _update_fight(delta: float) -> void:
 
 	if fight_outcome == "" and fight_active and _living_enemies() == 0:
 		fight_outcome = "won"
+		street_life.set_alert(false)
 	_update_fight_hud()
 
 
@@ -883,6 +903,7 @@ func _lose_fight() -> void:
 	if fight_outcome == "lost":
 		return
 	fight_outcome = "lost"
+	street_life.set_alert(false)
 	dodge_timer = 0.0
 	player.velocity = Vector2.ZERO
 	fight_panel.visible = true

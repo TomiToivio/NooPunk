@@ -10,7 +10,7 @@ NoöPunk lives in the existing root Godot project. The older menu is the legacy 
 
 ## Play the Helsinki street
 
-Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot.
+Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot. Press E near a walker to add an observation to the journal. Each person gets one note and none counts as evidence.
 
 Press E at the pink light beside the zebra crossing to shorten a pedestrian’s wait. Stay a while and the lights cycle on their own.
 
@@ -24,7 +24,7 @@ The legacy menu remains available through `godot --path . res://scenes/main.tscn
 AI (愛) - Don't Collapse The Wave Function!
 -->
 
-**Optional sparring.** Press G to bring three opponents onto the street. Click to fire and press Space to dodge. Esc leaves and R retries. Only one drill can run at a time.
+**Optional sparring.** Press E at the pink SPARRING sign or G to bring three opponents onto the street. Click to fire and press Space to dodge. Esc leaves and R retries. Only one drill can run at a time.
 
 ## Keep the loop small
 

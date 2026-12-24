@@ -59,6 +59,17 @@ func _play() -> void:
 	_click()
 	await _wait(3)
 	_check(scene.enemies.is_empty() and scene.shots.is_empty(), "No surprise fight")
+	var origin: Vector2 = scene.player.position
+	scene.player.position = scene.SPARRING_SIGN
+	await _wait(3)
+	_check(not scene.sparring, "Walking to the sign is peaceful")
+	_key(KEY_E)
+	await _wait(2)
+	_check(scene.sparring and scene.street_life.alert, "E starts sparring at the sign")
+	_key(KEY_ESCAPE)
+	await _wait(2)
+	_check(not scene.sparring and not scene.street_life.alert, "Escape restores the street")
+	scene.player.position = origin
 	_key(KEY_G)
 
 	_check((scene.get("enemies") as Array).size() == 3, "three goons spawn")
