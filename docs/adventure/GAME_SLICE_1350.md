@@ -31,16 +31,17 @@ godot --path . res://scenes/main.tscn
 | Key | Action |
 |---|---|
 | WASD / arrow keys | walk |
-| Mouse | aim — only inside the optional fight encounter |
-| Left click | fire — only inside the optional fight encounter |
-| Space | dodge (a short invulnerable dash) — only inside the optional fight encounter |
-| E | interact: talk, inspect, watch a passer-by, or confront a goon |
+| F / G | opt into drones / sparring while walking |
+| Mouse | aim (the line from Harri points where the gun points) |
+| Left click | fire during a drill |
+| Space | in sparring, dodge (a short invulnerable dash) |
+| E | interact (talk / inspect) when the prompt names something in reach |
 | 1–9 | pick a dialogue choice |
 | J | journal (clues, notes, objective) |
 | F5 | save to `user://romppainen_street_save.json` |
 | F6 | load that save |
-| R | restart the case (or retry the street after a lost fight) |
-| Esc | close the dialogue or the journal |
+| R | restart the case while exploring, retry during a drill |
+| Esc | close dialogue or journal, or leave a drill with clues intact |
 
 ## The tiny case
 
@@ -51,8 +52,7 @@ godot --path . res://scenes/main.tscn
 
 ## What else is on the street (24 December 2026)
 
-Walking around is the game; the case is one reason to do it. Five things answer to **E** — two
-people and three objects:
+Beyond the two case clues, Harri can explore the rest of the block.
 
 - **The man in the doorway** (west side): a neighbour with two or three sentences about the night.
   He adds a journal note, not a clue — the case can be closed without ever talking to him.
@@ -62,44 +62,24 @@ people and three objects:
   never shoot. They are pure street life: no health, no inventory, no damage, no case state
   (`street_life.gd`).
 
-The world reacts a little, not at all mechanically: the street never needs the gun, the HUD does not
-advertise it, and the fight layer starts only when you choose the encounter.
+## Street life and optional drills (#1365)
 
-## The optional street fight (#1365)
+Walk to the signal at the zebra crossing. E gives the waiting pedestrian a green light early. The lights also change on their own. This activity has no effect on evidence.
 
-The street is a small top-down adventure first — DDS-like in spirit: one screen, a few pixels, no
-tutorial. The fight sits on top of the #1350 slice without touching the case model and is optional:
-the street is peaceful unless you choose the encounter.
+Walking near a spawn point and clicking on the street are safe. F starts a five-drone drill with three HP and continuous fire while holding the mouse button. Clearing the drones returns you to exploration. G starts the separate sparring exercise described below.
 
-- **The street starts peaceful.** Walking past the goons, standing next to them, or clicking on
-  the street starts nothing. The HUD shows no HP and no hostile count until the encounter is on;
-  the detective path (vendor, dumpster, two clues, ending) needs no fight.
-- **Starting it:** walk to a goon (red square on the far side of the street) and press **E** —
-  `E — confront the goons (optional fight)`. While the encounter is on, the HUD shows HP and the
-  hostiles left.
+Press E near Aino, Pekka or Leena to record one journal observation per person. These notes leave the case unchanged. Walkers duck during sparring and resume their routes after a win, loss or exit.
+
+- Press E at the pink SPARRING sign in the northeast or press G to start the same encounter. Three opponents appear only when you opt in.
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.
 - **Dodge:** Space is a short dash with a 1 s cooldown; while dodging, shots pass through you.
-- **Finish or lose:** downing all three shows *Street clear* — the case stays playable. Being
-  downed shows a retry panel; **R** restarts the street at once.
-- **The case stays independent:** the fight pauses while a dialogue is open and on the ending
-  overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
+- Downing all three shows *Street clear*. Esc leaves sparring, including after defeat. R retries without clearing evidence.
 
-## Street life (#1365)
-
-A light peaceful simulation layer: three pedestrians (Aino, Pekka, Leena — small coloured squares
-with their names) walk their own fixed waypoint rounds along the open pavement and never shoot.
-They are deterministic (no RNG, no physics).
-
-- Walk up to one and press **E** (`E — watch Aino`): the observation goes to the journal as a
-  short note. It never adds a clue or advances the case.
-- While the optional fight is live they stop and duck; they resume their rounds after it is won
-  or lost.
-- Paths avoid the buildings and stay in the world (checked by `tests/godot/test_street_life.gd`).
-
-The earlier five-drone arcade (`street_fire.gd`, from the first half of #1365) is no longer wired
-into the street (24 December 2026): the goon layer above is the one fight layer the scene uses.
+<!-- Collaborative edit by Tomi Toivio (tomi.toivio@helsinki.fi) + LaclauGPT + Language + Internet.
+AI (愛) - Don't Collapse The Wave Function!
+-->
 
 ## Windowed playtest — 19 December 2026
 
@@ -164,8 +144,7 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, five interactables (two NPCs, three objects), three pedestrians, one ending — plus the
-  optional #1365 street fight (three goons, no other combat).
+- One map, six interactables, one ending and two optional drills.
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

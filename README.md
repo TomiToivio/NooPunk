@@ -10,21 +10,29 @@ NoöPunk lives in the existing root Godot project. The older menu is the legacy 
 
 ## Play the Helsinki street
 
-Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot; E on one watches them (a journal note, never a clue). Two clues close the case — no fight is needed.
+Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot. Press E near a walker to add an observation to the journal. Each person gets one note and none counts as evidence.
 
-The three goons on the far corner are an **optional encounter**: walk up to one and press E to confront them (5 HP, 2 HP each, click to aim and fire, Space to dodge, buildings are cover, R retries). Walk past them, stand next to them or click on the street and nothing happens — they never start a fight on their own, and the encounter's HUD (HP, hostiles left) only appears once you have chosen it.
+Press E at the pink light beside the zebra crossing to shorten a pedestrian’s wait. Stay a while and the lights cycle on their own.
 
-The round is a noncanonical gameplay test. The [case controls](docs/adventure/GAME_SLICE_1350.md) work outside combat. Saves cover the case only. The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
+Talk to Ilona under the noodle sign with E and pick replies with the number keys. Inspect the green dumpster with E. You can close the whole case without firing. J opens the journal. F5 and F6 save and load the [case](docs/adventure/GAME_SLICE_1350.md). R on the street restarts it and discards unsaved progress.
+
+**Optional drone drill.** Press F while walking. Aim with the mouse and hold left click to fire. Gold warns of a shot. Dodge pink rounds or use buildings as cover. Three hits end the drill. R during combat or after defeat retries the drill. Esc returns to the street even after defeat. Both keep your clues. The drill and crossing are temporary, noncanonical activities.
+
+The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
+
+<!-- Collaborative edit by Tomi Toivio (tomi.toivio@helsinki.fi) + LaclauGPT + Language + Internet.
+AI (愛) - Don't Collapse The Wave Function!
+-->
+
+**Optional sparring.** Press E at the pink SPARRING sign or G to bring three opponents onto the street. Click to fire and press Space to dodge. Esc leaves and R retries. Only one drill can run at a time.
 
 ## Keep the loop small
 
-Deadeye Deepfake Simulacrum is the main reference for the look: super-simple top-down graphics and layers added one at a time. Cyberpunk 2077 inspires the world. Nivalis, Cloudpunk and Shadows of Doubt suggest everyday life, street-level work and investigation. Spend the art budget on legible silhouettes, colour and movement. Let code, writing and social simulation give the street depth.
+Deadeye Deepfake Simulacrum is a reference for spare top-down graphics. Cyberpunk 2077 inspires the world. Nivalis, Cloudpunk and Shadows of Doubt suggest everyday life, street-level work and investigation. Spend the art budget on legible silhouettes, colour and movement. Let code, writing and social simulation give the street depth.
 
-Playtest one new decision or simulation layer at a time. For example, a goon might yield a clue, accept a hack or change a faction’s opinion of Harri. Keep adventure, RPG and simulation systems optional — the base loop must work with optional layers off. See the [original brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
+Playtest one new decision at a time. For example, a drone might yield a clue, accept a hack or change a faction’s opinion of Harri. Keep ordinary street activities independent of combat. Tomi clarified the emphasis after the [original brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
 
-Run the headless tests and smokes with `bash tools/godot_smoke.sh`.
-
-Run the optional-fight smoke test with `godot --headless --fixed-fps 60 --script tools/street_fight_smoke.gd`.
+Run the combat smoke test with `godot --headless --fixed-fps 60 --script tools/street_fire_smoke.gd`.
 
 ## ABSS — preserved optional layer
 

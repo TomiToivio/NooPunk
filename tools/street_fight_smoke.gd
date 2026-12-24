@@ -3,11 +3,10 @@ extends SceneTree
 ##
 ##   godot --headless --path . --fixed-fps 60 --script res://tools/street_fight_smoke.gd
 ##
-## Boots the real launch scene and plays the optional fight encounter with real input events
-## and physics ticks: the street starts peaceful and a click fires nothing, E on a goon starts
-## the encounter, then a mouse click fires along the aim, two hits down a goon, downing all
-## three clears the street, Space starts a dodge, and one hit at 1 HP raises the retry panel.
-## The case path has its own independent smokes (street_smoke.gd, street_keys.gd).
+## Boots the real launch scene and plays a brief fight with real input events and physics
+## ticks: a mouse click fires along the aim, two hits down a goon, downing all three clears
+## the street, Space starts a dodge, and one hit at 1 HP raises the retry panel. The case path
+## has its own independent smokes (street_smoke.gd, street_keys.gd).
 
 var failures: Array[String] = []
 
@@ -57,25 +56,28 @@ func _play() -> void:
 	await scene_changed
 	await physics_frame
 	var scene := current_scene
+	_click()
+	await _wait(3)
+	_check(scene.enemies.is_empty() and scene.shots.is_empty(), "No surprise fight")
+	var origin: Vector2 = scene.player.position
+	scene.player.position = scene.SPARRING_SIGN
+	await _wait(3)
+	_check(not scene.sparring, "Walking to the sign is peaceful")
+	_key(KEY_E)
+	await _wait(2)
+	_check(scene.sparring and scene.street_life.alert, "E starts sparring at the sign")
+	_key(KEY_ESCAPE)
+	await _wait(2)
+	_check(not scene.sparring and not scene.street_life.alert, "Escape restores the street")
+	scene.player.position = origin
+	_key(KEY_G)
 
 	_check((scene.get("enemies") as Array).size() == 3, "three goons spawn")
 	_check(int(scene.get("player_hp")) == 5, "the player starts at 5 HP")
 
-	# Peaceful default: no fight is on, and a click on the street fires nothing.
-	_check(not bool(scene.get("fight_active")), "the street starts peaceful")
-	_click()
-	await _wait(2)
-	_check((scene.get("shots") as Array).size() == 0, "a click on the peaceful street fires nothing")
-
-	# The encounter is optional: walk to a goon and press E to start it.
+	# First goon: park it in front of the player and take it down with two real clicks.
 	var enemy: Dictionary = (scene.get("enemies") as Array)[0]
 	var player: Node2D = scene.get("player")
-	player.position = (enemy["position"] as Vector2) + Vector2(40.0, 0.0)
-	_key(KEY_E)
-	await physics_frame
-	_check(bool(scene.get("fight_active")), "E on a goon starts the optional encounter")
-
-	# First goon: park it in front of the player and take it down with two real clicks.
 	enemy["position"] = player.position + Vector2(120.0, 0.0)
 	enemy["node"].position = (enemy["position"] as Vector2) - Vector2(10.0, 10.0)
 	enemy["cooldown"] = 99.0
@@ -122,7 +124,14 @@ func _play() -> void:
 	_check(str(scene.get("fight_outcome")) == "lost", "the fight is marked lost")
 	_check(bool(scene.get("fight_panel").visible), "the retry panel is up")
 
-	print("STREET_FIGHT_OK outcome=%s hp=%d" % [str(scene.get("fight_outcome")), int(scene.get("player_hp"))])
+	_key(KEY_R)
+	_check(scene.player_hp == 5 and scene.enemies.size() == 3 and scene.shots.is_empty(), "Fresh sparring round")
+	_key(KEY_ESCAPE)
+	await _wait(2)
+	_check(not scene.sparring and not scene.fight_panel.visible and scene.enemies.is_empty(), "Leave after retry")
+	for failure in failures:
+		push_error(failure)
+	print("STREET_FIGHT failures=", failures.size())
 	quit(1 if not failures.is_empty() else 0)
 
 

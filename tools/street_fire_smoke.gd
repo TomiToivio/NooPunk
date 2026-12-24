@@ -35,8 +35,7 @@ func _play() -> void:
 	key.keycode = KEY_R
 	key.pressed = true
 	current_scene._unhandled_input(key)
-	await scene_changed
-	game = current_scene.arcade
+	_check(game.phase == Fire.Phase.LIVE, "Retry stays in the drill")
 	_check(game.hp == 3 and game.drones.size() == 5, "Restart resets the encounter")
 	for target in Fire.POSTS:
 		game.tick(dt, start, target, true)

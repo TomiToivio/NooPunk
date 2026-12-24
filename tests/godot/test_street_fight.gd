@@ -3,7 +3,7 @@ extends GodotTest
 ##
 ## The fight sits on top of the #1350 street as an *optional encounter*: the street is
 ## peaceful by default — walking past the goons starts nothing and the HUD shows no HP or
-## hostile count — and pressing E on a goon starts the fight. Then: move, aim with the mouse,
+## hostile count — and pressing E at the sparring sign starts the fight. Then: move, aim with the mouse,
 ## click to fire, Space to dodge, buildings are cover, and a brief shoot-out against three
 ## goons ends in "won" or "lost" with an immediate R retry. These tests drive the scene's own
 ## methods, so they exercise the same code path a click or a key press reaches.
@@ -33,18 +33,20 @@ func _clear_shots(scene: Node) -> void:
 
 
 func _start_encounter(scene: Node) -> void:
-	scene.call("_start_fight")
+	scene.call("_set_sparring", true)
 
 
 func test_the_street_starts_peaceful_and_the_goons_are_off_the_detective_path() -> void:
 	var scene := _scene_in_tree()
-	check_eq((scene.get("enemies") as Array).size(), 3, "three goons spawn on the street")
+	check(scene.enemies.is_empty(), "no opponents during exploration")
 	check_eq(int(scene.get("player_hp")), 5, "the player starts at full HP")
 	check_eq(str(scene.get("fight_outcome")), "", "the fight starts undecided")
 	check(not bool(scene.get("fight_active")), "no fight is running at the start")
 	check(not bool(scene.get("hp_label").visible), "peaceful default: the HUD shows no HP")
 	check(not bool(scene.get("fight_label").visible), "peaceful default: the HUD shows no fight line")
 	check(str(scene.get("hp_label").text) == "HP 5/5", "the HP text is full but hidden at the start")
+	_start_encounter(scene)
+	check_eq(scene.enemies.size(), 3, "three opponents in sparring")
 	for enemy in scene.get("enemies") as Array:
 		var pos: Vector2 = enemy["position"]
 		check(pos.distance_to(Vector2(470.0, 250.0)) > 150.0, "a goon spawns away from the vendor")
@@ -55,10 +57,9 @@ func test_the_street_starts_peaceful_and_the_goons_are_off_the_detective_path() 
 func test_walking_past_the_goons_never_starts_a_fight() -> void:
 	var scene := _scene_in_tree()
 	var player: Node2D = scene.get("player")
-	var enemy: Dictionary = (scene.get("enemies") as Array)[0]
-	player.position = (enemy["position"] as Vector2) + Vector2(40.0, 0.0)
+	player.position = scene.SPARRING_SIGN
 	_step(scene, 0.5)
-	check(not bool(scene.get("fight_active")), "standing next to a goon does not start a fight")
+	check(not bool(scene.get("fight_active")), "standing at the sign does not start a fight")
 	check_eq((scene.get("shots") as Array).size(), 0, "nobody shoots on their own")
 	check_eq(int(scene.get("player_hp")), 5, "the player is unhurt")
 	check(not bool(scene.get("hp_label").visible), "the HUD stays quiet without an encounter")
@@ -68,10 +69,9 @@ func test_walking_past_the_goons_never_starts_a_fight() -> void:
 func test_confronting_a_goon_starts_the_optional_encounter() -> void:
 	var scene := _scene_in_tree()
 	var player: Node2D = scene.get("player")
-	var enemy: Dictionary = (scene.get("enemies") as Array)[0]
-	player.position = (enemy["position"] as Vector2) + Vector2(40.0, 0.0)
+	player.position = scene.SPARRING_SIGN
 	scene.call("_interact")
-	check(bool(scene.get("fight_active")), "E on a goon starts the encounter")
+	check(bool(scene.get("fight_active")), "E at the sign starts the encounter")
 	check(bool(scene.get("hp_label").visible), "the encounter shows the HP readout")
 	check(bool(scene.get("fight_label").visible), "the encounter shows the fight line")
 	check(str(scene.get("fight_label").text).contains("Fight!"), "the HUD says the fight is on")

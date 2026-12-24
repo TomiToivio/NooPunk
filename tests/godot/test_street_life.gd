@@ -110,7 +110,7 @@ func test_the_optional_fight_quiets_the_street_life() -> void:
 	tree.root.add_child(scene)
 	var life: Node = scene.get("street_life")
 	check(not bool(life.alert), "the street is calm by default")
-	scene.call("_start_fight")
+	scene.call("_set_sparring", true)
 	check(bool(life.alert), "starting the encounter alerts the street")
 	var before: Array = []
 	for walker in life.walkers as Array:
@@ -121,7 +121,7 @@ func test_the_optional_fight_quiets_the_street_life() -> void:
 		if life.walkers[i]["position"] != before[i]:
 			moved = true
 	check(not moved, "alarmed walkers hold still")
-	life.set_alert(false)
+	scene.call("_set_sparring", false)
 	life.tick(1.0)
 	var walks_again := false
 	for i in (life.walkers as Array).size():
