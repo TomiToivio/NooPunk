@@ -20,7 +20,15 @@ var bounds: Rect2
 
 
 func setup(start: Vector2, buildings: Array, world: Rect2) -> void:
+	phase = Phase.READY
+	hp = 3
+	cooldown = 0.0
+	grace = 0.0
+	drones.clear()
+	shots.clear()
+	sparks.clear()
 	hero = start
+	queue_redraw()
 	walls = buildings
 	bounds = world
 	for post in POSTS:
@@ -100,7 +108,7 @@ func _pixel(at: Vector2, w: int, h: int, colour: Color) -> void:
 
 
 func _draw() -> void:
-	for drone in drones:
+	for drone in drones if phase != Phase.READY else []:
 		var at: Vector2 = drone.at
 		var hot: bool = phase == Phase.LIVE and drone.delay < 0.32
 		var light := GOLD if hot else PINK
@@ -126,4 +134,5 @@ func _draw() -> void:
 	_pixel(hero + Vector2(-5,-9), 10, 3, Color.BLACK)
 	for side in [-1, 1]:
 		_pixel(hero + Vector2(side * 6 - 3,7), 6, 5, coat)
-	draw_line(hero, hero + aim * 22, Color.WHITE, 4)
+	if phase == Phase.LIVE:
+		draw_line(hero, hero + aim * 22, Color.WHITE, 4)

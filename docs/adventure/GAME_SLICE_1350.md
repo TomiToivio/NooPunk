@@ -28,16 +28,17 @@ godot --path . res://scenes/main.tscn
 | Key | Action |
 |---|---|
 | WASD / arrow keys | walk |
+| F / G | opt into drones / sparring while walking |
 | Mouse | aim (the line from Harri points where the gun points) |
-| Left click | fire |
-| Space | dodge (a short invulnerable dash) |
+| Left click | fire during a drill |
+| Space | in sparring, dodge (a short invulnerable dash) |
 | E | interact (talk / inspect) when the prompt names something in reach |
 | 1–9 | pick a dialogue choice |
 | J | journal (clues, notes, objective) |
 | F5 | save to `user://romppainen_street_save.json` |
 | F6 | load that save |
-| R | restart the case (or retry the street after a lost fight) |
-| Esc | close the dialogue or the journal |
+| R | restart the case while exploring, retry during a drill |
+| Esc | close dialogue or journal, or leave a drill with clues intact |
 
 ## The tiny case
 
@@ -46,10 +47,11 @@ godot --path . res://scenes/main.tscn
 - **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
 - With both clues the ending appears; **R** restarts.
 
-## The street fight (#1365)
+## Street life and optional drills (#1365)
 
-The street is also a tiny top-down shoot-out — DDS-like in spirit: one screen, a few pixels, no
-tutorial. It sits on top of the #1350 slice without touching the case model.
+Walk to the signal at the zebra crossing. E gives the waiting pedestrian a green light early. The lights also change on their own. This activity has no effect on evidence.
+
+Walking near a spawn point and clicking on the street are safe. F starts a five-drone drill with three HP and continuous fire while holding the mouse button. Clearing the drones returns you to exploration. G starts the separate sparring exercise described below.
 
 - **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
   dumpster. The fight starts when you fire your first shot or when a goon notices you (within
@@ -58,10 +60,11 @@ tutorial. It sits on top of the #1350 slice without touching the case model.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.
 - **Dodge:** Space is a short dash with a 1 s cooldown; while dodging, shots pass through you.
-- **Finish or lose:** downing all three shows *Street clear* — the case stays playable. Being
-  downed shows a retry panel; **R** restarts the street at once.
-- **The case stays independent:** the fight pauses while a dialogue is open and on the ending
-  overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
+- Downing all three shows *Street clear*. Esc leaves sparring, including after defeat. R retries without clearing evidence.
+
+<!-- Collaborative edit by Tomi Toivio (tomi.toivio@helsinki.fi) + LaclauGPT + Language + Internet.
+AI (愛) - Don't Collapse The Wave Function!
+-->
 
 ## Windowed playtest — 19 December 2026
 
@@ -126,7 +129,7 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, one NPC, one object, one ending — plus the #1365 street fight (three goons, no other combat).
+- One map, one vendor, a pedestrian crossing, one evidence object, one ending and two optional drills.
 - The save is a development convenience, not a product feature.
 
 AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

@@ -1,11 +1,11 @@
 extends Node2D
-## Street shooter (#1365) with the optional detective case (#1350).
+## Helsinki street adventure with an optional drone drill (#1365).
 ##
 ## A Blade-Runner-ish top-down street in fictional 2045 Helsinki. Etsivä Harri Romppainen walks,
 ## talks to one invented NPC, inspects one object, collects two clues and closes one tiny synthetic
-## case. Left mouse starts the drone round and fires. No RPG rules, no ABSS, no network, no LLM.
+## case. F starts drones, G starts sparring. Esc leaves it. No RPG rules, no ABSS, no network, no LLM.
 ##
-## This script is presentation and input only. The case itself — clues, flags, journal, dialogue,
+## The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
 ## keeps exactly one case model and one save format.
 ##
@@ -78,8 +78,18 @@ const BUILDINGS := [
 	Rect2(980.0, 240.0, 220.0, 120.0),
 ]
 
-## Two points of interest: one NPC, one object. Both resolve through the case file.
+## The crossing is local street activity, independent of case evidence.
+const SIGNAL := Vector2(346, 348)
+var crossing_time := 0.0
+var walker: Node2D
+var lamp: ColorRect
 const POINTS_OF_INTEREST := [
+	{
+		"id": "crossing",
+		"kind": "signal",
+		"position": SIGNAL,
+		"hint": "E — request a green light for the pedestrian",
+	},
 	{
 		"id": "noodle_vendor",
 		"kind": "npc",
@@ -113,12 +123,12 @@ var journal_text: Label
 var ending_panel: ColorRect
 var ending_text: Label
 
-var player_body: ColorRect
 var enemies: Array = []
 var shots: Array = []
 var player_hp := PLAYER_MAX_HP
 var aim_direction := Vector2.RIGHT
 var last_move_direction := Vector2.RIGHT
+var sparring := false
 var fight_active := false
 var fight_outcome := ""
 var fire_cooldown := 0.0
@@ -141,7 +151,8 @@ func _ready() -> void:
 	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
 	add_child(arcade)
 	_build_interface()
-	_build_fight()
+	hp_label.hide()
+	fight_label.hide()
 	state.state_changed.connect(_refresh)
 	_refresh()
 	print("STREET_READY clues=%d case=%s" % [state.clues.size(), str(state.case_data.get("id", ""))])
@@ -174,7 +185,29 @@ func _build_street() -> void:
 	_add_neon("SÄHKÖINEN UNI", Rect2(120.0, 430.0, 170.0, 22.0), COLOUR_NEON)
 
 	for poi in POINTS_OF_INTEREST:
-		_add_poi(poi)
+		if poi.kind != "signal":
+			_add_poi(poi)
+	lamp = ColorRect.new()
+	lamp.position = SIGNAL - Vector2(6, 8)
+	lamp.size = Vector2(12, 16)
+	add_child(lamp)
+	walker = Node2D.new()
+	walker.draw.connect(func():
+		walker.draw_rect(Rect2(-6, -4, 12, 12), Color("b895ff"))
+		walker.draw_rect(Rect2(-4, -10, 8, 6), COLOUR_TEXT)
+		walker.draw_rect(Rect2(5, 1, 5, 8), COLOUR_VENDOR)
+	)
+	add_child(walker)
+	_update_crossing(0.0)
+
+
+func _update_crossing(delta: float) -> void:
+	# A commuter waits at each curb for six seconds, then crosses in three.
+	crossing_time = fmod(crossing_time + delta, 18.0)
+	var leg := fmod(crossing_time, 9.0)
+	var progress := maxf(0.0, (leg - 6.0) / 3.0)
+	lamp.color = COLOUR_OBJECT if leg >= 6.0 else COLOUR_NEON
+	walker.position = Vector2(387, lerpf(345, 453, progress if crossing_time < 9 else 1.0 - progress))
 
 
 func _add_building(rect: Rect2) -> void:
@@ -361,13 +394,17 @@ func _make_panel(parent: Node, rect: Rect2) -> PanelContainer:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if not state.in_dialogue() and not journal_panel.visible and not state.finished:
+		if sparring:
+			_fire()
+		elif arcade.phase == StreetFire.Phase.LIVE:
 			trigger = true
 
 
 func _physics_process(_delta: float) -> void:
 	if state == null or state.in_dialogue() or state.finished or journal_panel.visible:
 		player.velocity = Vector2.ZERO
+		return
+	if sparring and fight_outcome == "lost":
 		return
 	if arcade.phase == StreetFire.Phase.DOWN:
 		arcade.tick(_delta, player.position, get_global_mouse_position(), false)
@@ -388,31 +425,43 @@ func _physics_process(_delta: float) -> void:
 
 	var was_live := arcade.phase == StreetFire.Phase.LIVE
 	arcade.tick(_delta, player.position, get_global_mouse_position(),
-		trigger or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+		arcade.phase == StreetFire.Phase.LIVE and (trigger or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)))
 	trigger = false
 	if arcade.phase == StreetFire.Phase.LIVE:
-		clue_label.text = "WASD / arrows — move   ·   Mouse — aim and fire   ·   R — restart"
+		clue_label.text = "WASD / arrows — move   ·   Mouse — aim and fire   ·   Esc — leave drill   ·   R — retry"
 		goal_label.text = "NOÖPUNK   /   HP %d   /   DRONES %d" % [arcade.hp, arcade.drones.size()]
 		prompt_label.text = "Dodge pink fire   ·   Gold means firing   ·   Buildings stop shots"
 		return
 	if arcade.phase == StreetFire.Phase.DOWN:
-		goal_label.text = "SIGNAL LOST   /   R to restart"
+		goal_label.text = "SIGNAL LOST   /   R to retry   ·   Esc to return to the street"
 		prompt_label.text = ""
 		return
-	if arcade.phase == StreetFire.Phase.CLEAR:
-		if was_live:
-			_refresh()
-			goal_label.text = "STREET CLEAR   /   R to replay   ·   E to investigate"
+	if sparring:
+		_update_fight(_delta)
+		_update_aim_line()
+		arcade.modulate = COLOUR_HP_LOW if hurt_flash > 0 else Color.WHITE
+		return
+	if was_live:
+		_refresh()
+	_update_crossing(_delta)
 	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
-		prompt_label.text = "Find the night vendor and the alley dumpster."
-		if arcade.phase == StreetFire.Phase.READY:
-			prompt_label.text = "Aim with mouse   ·   Hold left click to start and fire   ·   Drop all five drones"
+		prompt_label.text = "Talk to Ilona at NUUDELIT 24H or inspect the green dumpster.   ·   Optional drills   F drones   G sparring"
+		if arcade.phase == StreetFire.Phase.CLEAR:
+			prompt_label.text = "Drill complete   ·   E — investigate   ·   F — repeat drill"
+	elif nearest_poi.kind == "signal" and fmod(crossing_time, 9.0) >= 6.0:
+		prompt_label.text = "Walk signal on"
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
 
-	_update_fight(_delta)
-	_update_aim_line()
+
+func _reset_drill(start: bool) -> void:
+	trigger = false
+	arcade.setup(player.position, BUILDINGS, WORLD)
+	if start:
+		arcade.phase = StreetFire.Phase.LIVE
+	else:
+		_refresh()
 
 
 func _nearest_poi() -> Dictionary:
@@ -432,10 +481,31 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		mouse_aim = true
 		return
+	if sparring:
+		if event.is_action_pressed("ui_cancel"):
+			_set_sparring(false)
+		elif event.is_action_pressed("restart_game"):
+			_set_sparring(true)
+		elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE:
+			_dodge()
+		return
+	if arcade.phase in [StreetFire.Phase.LIVE, StreetFire.Phase.DOWN]:
+		if event.is_action_pressed("ui_cancel"):
+			_reset_drill(false)
+		elif event.is_action_pressed("restart_game"):
+			_reset_drill(true)
+		return
 	if event.is_action_pressed("restart_game"):
 		get_tree().reload_current_scene()
 		return
-	if arcade.phase in [StreetFire.Phase.LIVE, StreetFire.Phase.DOWN]:
+	if journal_panel.visible and event.is_action_pressed("interact"):
+		return
+	if event is InputEventKey and event.keycode in [KEY_F, KEY_G] and event.pressed and not event.echo:
+		if not state.finished and not state.in_dialogue() and not journal_panel.visible:
+			if event.keycode == KEY_G:
+				_set_sparring(true)
+			else:
+				_reset_drill(true)
 		return
 	if event.is_action_pressed("save_case"):
 		_save()
@@ -454,12 +524,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if state.finished:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_fire()
-		return
-	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
-		_dodge()
-		return
 	if event.is_action_pressed("interact") and not state.in_dialogue():
 		_interact()
 		return
@@ -472,6 +536,11 @@ func _interact() -> void:
 		state.add_journal("Nothing within reach.")
 		return
 	var poi := nearest_poi
+	if poi.kind == "signal":
+		var wait_left := 6.0 - fmod(crossing_time, 9.0)
+		if wait_left > 0.0:
+			_update_crossing(wait_left)
+		return
 	if str(poi["kind"]) == "npc":
 		if not state.start_dialogue(str(poi["id"])):
 			state.add_journal("They have nothing to say.")
@@ -507,7 +576,7 @@ func _refresh() -> void:
 	for clue_id in required:
 		var mark := "✓" if state.has_clue(str(clue_id)) else "·"
 		goal_lines.append("%s %s" % [mark, state.clue_label(str(clue_id))])
-	goal_label.text = "NOÖPUNK   /   HELSINKI 2045   /   Left click to shoot"
+	goal_label.text = "NOÖPUNK   /   HELSINKI 2045   /   Harri Romppainen"
 	if not state.clues.is_empty() or state.in_dialogue():
 		goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
 	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
@@ -601,6 +670,38 @@ func _load() -> void:
 
 # -- fight layer (#1365) --------------------------------------------------------------------
 
+func _set_sparring(enabled: bool) -> void:
+	for shot in shots.duplicate():
+		_remove_shot(shot)
+	for enemy in enemies:
+		enemy.node.queue_free()
+	enemies.clear()
+	if aim_line != null:
+		aim_line.queue_free()
+		aim_line = null
+	sparring = enabled
+	fight_active = false
+	fight_outcome = ""
+	player_hp = PLAYER_MAX_HP
+	fire_cooldown = 0.0
+	dodge_timer = 0.0
+	dodge_cooldown = 0.0
+	hurt_flash = 0.0
+	arcade.modulate = Color.WHITE
+	fight_panel.visible = false
+	hp_label.visible = enabled
+	fight_label.visible = enabled
+	if not enabled:
+		_refresh()
+		return
+	arcade.setup(player.position, BUILDINGS, WORLD)
+	goal_label.text = "SPARRING   /   Esc to leave   ·   R to retry"
+	clue_label.text = "Mouse to aim   ·   Click to fire   ·   Space to dodge"
+	prompt_label.text = ""
+	_build_fight()
+	_update_fight_hud()
+
+
 func _build_fight() -> void:
 	for spawn in ENEMY_SPAWNS:
 		_add_enemy(spawn)
@@ -691,8 +792,6 @@ func _update_fight(delta: float) -> void:
 	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	hurt_flash = maxf(0.0, hurt_flash - delta)
-	if player_body != null:
-		player_body.color = COLOUR_HP_LOW if hurt_flash > 0.0 else COLOUR_PLAYER
 	if fight_outcome == "lost":
 		return
 
@@ -765,7 +864,7 @@ func _lose_fight() -> void:
 	dodge_timer = 0.0
 	player.velocity = Vector2.ZERO
 	fight_panel.visible = true
-	fight_text.text = "STREET FIGHT LOST\n\nR — retry the street"
+	fight_text.text = "STREET FIGHT LOST\n\nR — retry   ·   Esc — leave"
 
 
 func _update_fight_hud() -> void:

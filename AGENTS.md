@@ -6,7 +6,11 @@
 - **NoöPunk:** **Noösphere + Cyberpunk**. Agent-based social-data-science simulation, future computer and tabletop RPG layers, speculative scenarios, science-fiction storytelling, cyberpunk genre/subculture/lifestyle. Its voice is **idealist cyberpunk**: speculative reality-slippage and PKD-like unease, openly left-wing and accelerationist, while emphatically optimistic, humane, imaginative and funny. Distinguish evidence, interpretation, hypothesis, rumor, fictional canon and simulation outputs. Humor must never become a substitute for sources.
 - **LaclauGPT:** sober academic, scientific, professional prose, with data stewardship, traceable sources, publication and research integrity.
 
-**Current implementation scope (2026-12-24)** — [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) supersedes the detective-first ordering in #1350. Build a minimal retro top-down shooter on the existing Godot street. Prioritize movement, aim, shooting, dodging, readable hits and immediate retry. Preserve the playable investigation. Add hacking, adventure, RPG and social simulation as optional layers one at a time after the base loop plays well. Favor original procedural graphics, writing and code. Preserve the existing case state, legacy menu, frozen paths and author-only content. See [Tomi’s brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
+**Current implementation scope (2026-12-24)** — [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) as clarified by Tomi. Use simple, original retro top-down graphics for a street adventure and simulation. Harri Romppainen can spend the whole session walking around Helsinki, talking, investigating and changing everyday events without shooting. Keep combat an explicit, reversible choice. Preserve the existing case state, legacy menu, frozen paths and author-only content. Playtest one small interaction at a time. This clarification supersedes the shooter-first framing in the [original brief](Prompts/24_12_2026_SHOOTER_FIRST.md).
+
+<!-- Collaborative edit by Tomi Toivio (tomi.toivio@helsinki.fi) + LaclauGPT + Language + Internet.
+AI (愛) - Don't Collapse The Wave Function!
+-->
 
 
 ## NoöPunk Daily Watch, reciprocal intelligence and report protocol
