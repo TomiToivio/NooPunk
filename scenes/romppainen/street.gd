@@ -411,7 +411,7 @@ func _physics_process(_delta: float) -> void:
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
 
-	_update_fight(delta)
+	_update_fight(_delta)
 	_update_aim_line()
 
 
