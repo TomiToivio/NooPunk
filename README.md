@@ -2,6 +2,12 @@
 
 **NoöPunk is the extremely experimental, optional agent-based social simulation and game component of [LaclauGPT](https://github.com/TomiToivio/LaclauGPT).** Current direction under [#1365](https://github.com/TomiToivio/NooPunk/issues/1365) is **shooter first**.
 
+The game-first decision is [#1350](https://github.com/TomiToivio/NooPunk/issues/1350).
+
+## Game first
+
+NoöPunk lives in the existing root Godot project. The older menu is the legacy path (`godot --path . res://scenes/main.tscn`). It is an agent-based social simulation, role-playing games project and science fiction setting.
+
 ## Play the Helsinki street
 
 Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Aim with the mouse. Left click wakes five security drones and fires. Hold to keep firing. A gold flash warns of a shot. Dodge the pink rounds or duck behind buildings. Three hits end the run. R restarts the entire street, including unsaved case progress.
