@@ -1,9 +1,9 @@
 extends Node2D
-## The minimal playable NoöPunk platform slice (#1350).
+## Street shooter (#1365) with the optional detective case (#1350).
 ##
 ## A Blade-Runner-ish top-down street in fictional 2045 Helsinki. Etsivä Harri Romppainen walks,
 ## talks to one invented NPC, inspects one object, collects two clues and closes one tiny synthetic
-## case. Nothing else: no RPG rules, no ABSS, no network, no LLM.
+## case. Left mouse starts the drone round and fires. No RPG rules, no ABSS, no network, no LLM.
 ##
 ## This script is presentation and input only. The case itself — clues, flags, journal, dialogue,
 ## endings, saves — is NooPunkCaseState (src/godot/case_state.gd), reused as-is so the repository
@@ -61,6 +61,9 @@ const POINTS_OF_INTEREST := [
 	},
 ]
 
+const StreetFire := preload("res://scenes/romppainen/street_fire.gd")
+var arcade := StreetFire.new()
+var trigger := false
 var state: NooPunkCaseState
 var player: CharacterBody2D
 var nearest_poi: Dictionary = {}
@@ -80,6 +83,8 @@ func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
 	_build_player()
+	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
+	add_child(arcade)
 	_build_interface()
 	state.state_changed.connect(_refresh)
 	_refresh()
@@ -94,6 +99,14 @@ func _build_street() -> void:
 	floor_node.position = WORLD.position
 	floor_node.size = WORLD.size
 	add_child(floor_node)
+	floor_node.draw.connect(func():
+		for x in range(0, 1280, 40):
+			floor_node.draw_rect(Rect2(x, 399, 19, 3), Color("34314b"))
+			for y in range(0, 720, 40):
+				floor_node.draw_rect(Rect2(x, y, 2, 2), Color("252a39"))
+		for i in 9:
+			floor_node.draw_rect(Rect2(355, 363 + 9 * i, 62, 4), Color("34314b"))
+	)
 
 	for building in BUILDINGS:
 		_add_building(building)
@@ -122,6 +135,18 @@ func _add_building(rect: Rect2) -> void:
 	block.position = rect.position
 	block.size = rect.size
 	add_child(block)
+	block.draw.connect(func():
+		var ink := Color("0d111c")
+		block.draw_rect(Rect2(Vector2(9, 9), rect.size - Vector2(18, 38)), ink, false, 4)
+		for x in range(10, int(rect.size.x) - 16, 16):
+			var lit := (x * 7 + int(rect.position.x)) % 13
+			var glass := ink if lit < 7 else Color("367487")
+			if lit == 12:
+				glass = COLOUR_NEON
+			block.draw_rect(Rect2(x, rect.size.y - 20, 10, 10), glass)
+		for i in 5:
+			block.draw_rect(Rect2(rect.size.x - 62, 24 + i * 6, 36, 3), ink)
+	)
 
 	var edge := ColorRect.new()
 	edge.color = COLOUR_NEON_CYAN
@@ -171,12 +196,6 @@ func _build_player() -> void:
 	player = CharacterBody2D.new()
 	player.name = "Player"
 	player.position = PLAYER_START
-
-	var body := ColorRect.new()
-	body.color = COLOUR_PLAYER
-	body.position = Vector2(-10.0, -10.0)
-	body.size = Vector2(20.0, 20.0)
-	player.add_child(body)
 
 	var shape := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
@@ -266,9 +285,18 @@ func _make_panel(parent: Node, rect: Rect2) -> PanelContainer:
 
 # -- loop ----------------------------------------------------------------------------------
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if not state.in_dialogue() and not journal_panel.visible and not state.finished:
+			trigger = true
+
+
 func _physics_process(_delta: float) -> void:
-	if state == null or state.in_dialogue() or state.finished:
+	if state == null or state.in_dialogue() or state.finished or journal_panel.visible:
 		player.velocity = Vector2.ZERO
+		return
+	if arcade.phase == StreetFire.Phase.DOWN:
+		arcade.tick(_delta, player.position, get_global_mouse_position(), false)
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if direction.is_zero_approx():
@@ -280,9 +308,28 @@ func _physics_process(_delta: float) -> void:
 	player.position.x = clampf(player.position.x, WORLD.position.x + inset, WORLD.position.x + WORLD.size.x - inset)
 	player.position.y = clampf(player.position.y, WORLD.position.y + inset, WORLD.position.y + WORLD.size.y - inset)
 
+	var was_live := arcade.phase == StreetFire.Phase.LIVE
+	arcade.tick(_delta, player.position, get_global_mouse_position(),
+		trigger or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	trigger = false
+	if arcade.phase == StreetFire.Phase.LIVE:
+		clue_label.text = "WASD / arrows — move   ·   Mouse — aim and fire   ·   R — restart"
+		goal_label.text = "NOÖPUNK   /   HP %d   /   DRONES %d" % [arcade.hp, arcade.drones.size()]
+		prompt_label.text = "Dodge pink fire   ·   Gold means firing   ·   Buildings stop shots"
+		return
+	if arcade.phase == StreetFire.Phase.DOWN:
+		goal_label.text = "SIGNAL LOST   /   R to restart"
+		prompt_label.text = ""
+		return
+	if arcade.phase == StreetFire.Phase.CLEAR:
+		if was_live:
+			_refresh()
+			goal_label.text = "STREET CLEAR   /   R to replay   ·   E to investigate"
 	nearest_poi = _nearest_poi()
 	if nearest_poi.is_empty():
 		prompt_label.text = "Find the night vendor and the alley dumpster."
+		if arcade.phase == StreetFire.Phase.READY:
+			prompt_label.text = "Aim with mouse   ·   Hold left click to start and fire   ·   Drop all five drones"
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
 
@@ -303,6 +350,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("restart_game"):
 		get_tree().reload_current_scene()
+		return
+	if arcade.phase in [StreetFire.Phase.LIVE, StreetFire.Phase.DOWN]:
 		return
 	if event.is_action_pressed("save_case"):
 		_save()
@@ -368,7 +417,9 @@ func _refresh() -> void:
 	for clue_id in required:
 		var mark := "✓" if state.has_clue(str(clue_id)) else "·"
 		goal_lines.append("%s %s" % [mark, state.clue_label(str(clue_id))])
-	goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
+	goal_label.text = "NOÖPUNK   /   HELSINKI 2045   /   Left click to shoot"
+	if not state.clues.is_empty() or state.in_dialogue():
+		goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
 	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
 
 	if state.in_dialogue():
