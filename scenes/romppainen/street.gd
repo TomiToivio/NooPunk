@@ -97,7 +97,9 @@ const POINTS_OF_INTEREST := [
 ]
 
 const StreetFire := preload("res://scenes/romppainen/street_fire.gd")
+const StreetLife := preload("res://scenes/romppainen/street_life.gd")
 var arcade := StreetFire.new()
+var street_life: Node2D
 var trigger := false
 var state: NooPunkCaseState
 var player: CharacterBody2D
@@ -140,6 +142,8 @@ func _ready() -> void:
 	_build_player()
 	arcade.setup(PLAYER_START, BUILDINGS, WORLD)
 	add_child(arcade)
+	street_life = StreetLife.new()
+	add_child(street_life)
 	_build_interface()
 	_build_fight()
 	state.state_changed.connect(_refresh)
@@ -377,6 +381,7 @@ func _physics_process(_delta: float) -> void:
 		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if direction.length() > 0.0:
 		last_move_direction = direction.normalized()
+	street_life.tick(_delta)
 	player.velocity = direction * SPEED
 	if dodge_timer > 0.0:
 		player.velocity = dodge_direction * SPEED * DODGE_SPEED_FACTOR
