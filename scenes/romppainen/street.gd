@@ -34,6 +34,41 @@ const COLOUR_OBJECT := Color("9cffb1")
 const COLOUR_TEXT := Color("d7dbe6")
 const COLOUR_DIM := Color("8892a6")
 
+## Fight layer (#1365): a tiny top-down shoot-out on the same street.
+## Move with WASD/arrows, aim with the mouse, click to fire, Space to dodge.
+## Buildings are cover; three goons spawn away from the detective path so the
+## #1350 case stays playable with the fight paused (in dialogue / on the ending).
+const PLAYER_MAX_HP := 5
+const ENEMY_HP := 2
+const SHOT_SPEED := 620.0
+const ENEMY_SHOT_SPEED := 430.0
+const SHOT_LIFETIME := 1.2
+const SHOT_SIZE := 4.0
+const SHOT_HIT_RADIUS := 14.0
+const FIRE_COOLDOWN := 0.18
+const DODGE_TIME := 0.16
+const DODGE_COOLDOWN := 1.0
+const DODGE_SPEED_FACTOR := 3.4
+const ENEMY_SPEED := 62.0
+const ENEMY_FIRE_COOLDOWN := 1.4
+const ENEMY_FIRE_RANGE := 460.0
+const ENEMY_AGGRO_RANGE := 150.0
+const PLAYER_HIT_RADIUS := 12.0
+
+const COLOUR_ENEMY := Color("ff5566")
+const COLOUR_ENEMY_HIT := Color("fff1f1")
+const COLOUR_SHOT := Color("ffe066")
+const COLOUR_ENEMY_SHOT := Color("ff9d5c")
+const COLOUR_HP := Color("8ee8ff")
+const COLOUR_HP_LOW := Color("ff5566")
+
+## Spawn points away from the vendor (470, 250) and the dumpster (760, 330).
+const ENEMY_SPAWNS := [
+	Vector2(1080.0, 150.0),
+	Vector2(1120.0, 540.0),
+	Vector2(860.0, 610.0),
+]
+
 ## Building blocks are collision rectangles; they also become visible boxes and neon edges.
 const BUILDINGS := [
 	Rect2(40.0, 40.0, 260.0, 170.0),
@@ -75,12 +110,33 @@ var journal_text: Label
 var ending_panel: ColorRect
 var ending_text: Label
 
+var player_body: ColorRect
+var enemies: Array = []
+var shots: Array = []
+var player_hp := PLAYER_MAX_HP
+var aim_direction := Vector2.RIGHT
+var last_move_direction := Vector2.RIGHT
+var fight_active := false
+var fight_outcome := ""
+var fire_cooldown := 0.0
+var dodge_timer := 0.0
+var dodge_cooldown := 0.0
+var dodge_direction := Vector2.ZERO
+var hurt_flash := 0.0
+var mouse_aim := false
+var hp_label: Label
+var fight_label: Label
+var fight_panel: ColorRect
+var fight_text: Label
+var aim_line: Line2D
+
 
 func _ready() -> void:
 	state = NooPunkCaseState.new(CASE_PATH, DIALOGUE_PATH)
 	_build_street()
 	_build_player()
 	_build_interface()
+	_build_fight()
 	state.state_changed.connect(_refresh)
 	_refresh()
 	print("STREET_READY clues=%d case=%s" % [state.clues.size(), str(state.case_data.get("id", ""))])
@@ -91,6 +147,7 @@ func _ready() -> void:
 func _build_street() -> void:
 	var floor_node := ColorRect.new()
 	floor_node.color = COLOUR_STREET
+	floor_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	floor_node.position = WORLD.position
 	floor_node.size = WORLD.size
 	add_child(floor_node)
@@ -119,12 +176,14 @@ func _add_building(rect: Rect2) -> void:
 
 	var block := ColorRect.new()
 	block.color = COLOUR_BUILDING
+	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	block.position = rect.position
 	block.size = rect.size
 	add_child(block)
 
 	var edge := ColorRect.new()
 	edge.color = COLOUR_NEON_CYAN
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	edge.position = rect.position
 	edge.size = Vector2(rect.size.x, 3.0)
 	add_child(edge)
@@ -133,6 +192,7 @@ func _add_building(rect: Rect2) -> void:
 func _add_neon(text: String, rect: Rect2, colour: Color) -> void:
 	var sign_node := ColorRect.new()
 	sign_node.color = colour
+	sign_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sign_node.position = rect.position
 	sign_node.size = rect.size
 	add_child(sign_node)
@@ -153,6 +213,7 @@ func _add_poi(poi: Dictionary) -> void:
 
 	var body := ColorRect.new()
 	body.color = poi["colour"]
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.position = Vector2(-11.0, -11.0)
 	body.size = Vector2(22.0, 22.0)
 	marker.add_child(body)
@@ -174,9 +235,11 @@ func _build_player() -> void:
 
 	var body := ColorRect.new()
 	body.color = COLOUR_PLAYER
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.position = Vector2(-10.0, -10.0)
 	body.size = Vector2(20.0, 20.0)
 	player.add_child(body)
+	player_body = body
 
 	var shape := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
@@ -201,6 +264,7 @@ func _build_interface() -> void:
 
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(root)
 
 	# The goal block wraps to three lines at 1280x720, so the goal and the clue/keys strip
@@ -213,6 +277,8 @@ func _build_interface() -> void:
 	root.add_child(header)
 	goal_label = _make_label(header, Vector2.ZERO, 18, COLOUR_TEXT)
 	clue_label = _make_label(header, Vector2.ZERO, 14, COLOUR_DIM)
+	hp_label = _make_label(header, Vector2.ZERO, 16, COLOUR_HP)
+	fight_label = _make_label(header, Vector2.ZERO, 14, COLOUR_DIM)
 	prompt_label = _make_label(root, Vector2(16.0, 640.0), 16, COLOUR_NEON_CYAN)
 
 	dialogue_panel = _make_panel(root, Rect2(160.0, 470.0, 960.0, 200.0))
@@ -231,6 +297,16 @@ func _build_interface() -> void:
 	ending_text = _make_label(ending_panel, Vector2(120.0, 200.0), 18, COLOUR_TEXT)
 	ending_text.custom_minimum_size = Vector2(1040.0, 320.0)
 	ending_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+	fight_panel = ColorRect.new()
+	fight_panel.color = Color(0.03, 0.01, 0.02, 0.92)
+	fight_panel.position = Vector2.ZERO
+	fight_panel.size = Vector2(1280.0, 720.0)
+	fight_panel.visible = false
+	root.add_child(fight_panel)
+	fight_text = _make_label(fight_panel, Vector2(120.0, 260.0), 20, COLOUR_TEXT)
+	fight_text.custom_minimum_size = Vector2(1040.0, 220.0)
+	fight_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 	# Built after the ending overlay so the journal is drawn above it and stays readable
 	# when J is pressed on the ending screen.
@@ -266,14 +342,18 @@ func _make_panel(parent: Node, rect: Rect2) -> PanelContainer:
 
 # -- loop ----------------------------------------------------------------------------------
 
-func _physics_process(_delta: float) -> void:
-	if state == null or state.in_dialogue() or state.finished:
+func _physics_process(delta: float) -> void:
+	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
 		player.velocity = Vector2.ZERO
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if direction.is_zero_approx():
 		direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if direction.length() > 0.0:
+		last_move_direction = direction.normalized()
 	player.velocity = direction * SPEED
+	if dodge_timer > 0.0:
+		player.velocity = dodge_direction * SPEED * DODGE_SPEED_FACTOR
 	player.move_and_slide()
 
 	var inset := 16.0
@@ -285,6 +365,9 @@ func _physics_process(_delta: float) -> void:
 		prompt_label.text = "Find the night vendor and the alley dumpster."
 	else:
 		prompt_label.text = str(nearest_poi["hint"])
+
+	_update_fight(delta)
+	_update_aim_line()
 
 
 func _nearest_poi() -> Dictionary:
@@ -300,6 +383,9 @@ func _nearest_poi() -> Dictionary:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state == null:
+		return
+	if event is InputEventMouseMotion:
+		mouse_aim = true
 		return
 	if event.is_action_pressed("restart_game"):
 		get_tree().reload_current_scene()
@@ -320,6 +406,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_journal_visible(false)
 		return
 	if state.finished:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_fire()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_SPACE or event.physical_keycode == KEY_SPACE):
+		_dodge()
 		return
 	if event.is_action_pressed("interact") and not state.in_dialogue():
 		_interact()
@@ -369,7 +461,7 @@ func _refresh() -> void:
 		var mark := "✓" if state.has_clue(str(clue_id)) else "·"
 		goal_lines.append("%s %s" % [mark, state.clue_label(str(clue_id))])
 	goal_label.text = "Case: the alley at 03:12 (development fixture)\n" + "\n".join(goal_lines)
-	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart" % [state.clues.size(), required.size()]
+	clue_label.text = "Clues: %d/%d · WASD / arrows — move · E — interact · 1–9 — choose · J journal · F5 save · F6 load · R restart · click — fire · Space — dodge" % [state.clues.size(), required.size()]
 
 	if state.in_dialogue():
 		var choices: Array = state.available_choices()
@@ -387,9 +479,11 @@ func _refresh() -> void:
 		var endings: Array = state.available_endings()
 		if not endings.is_empty():
 			state.choose_ending(str(endings[0]))
+	_update_fight_hud()
 
 
 func _show_ending() -> void:
+	fight_panel.visible = false
 	dialogue_panel.visible = false
 	dialogue_text.visible = false
 	journal_panel.visible = false
@@ -454,3 +548,197 @@ func _load() -> void:
 	if saved_position.size() == 3:
 		player.position = Vector2(float(saved_position[0]), float(saved_position[1]))
 	_refresh()
+
+
+# -- fight layer (#1365) --------------------------------------------------------------------
+
+func _build_fight() -> void:
+	for spawn in ENEMY_SPAWNS:
+		_add_enemy(spawn)
+	aim_line = Line2D.new()
+	aim_line.width = 2.0
+	aim_line.default_color = COLOUR_PLAYER
+	aim_line.add_point(Vector2.ZERO)
+	aim_line.add_point(Vector2.ZERO)
+	add_child(aim_line)
+
+
+func _add_enemy(position_on_street: Vector2) -> void:
+	var body := ColorRect.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.color = COLOUR_ENEMY
+	body.position = position_on_street - Vector2(10.0, 10.0)
+	body.size = Vector2(20.0, 20.0)
+	add_child(body)
+	enemies.append({
+		"position": position_on_street,
+		"hp": ENEMY_HP,
+		"cooldown": ENEMY_FIRE_COOLDOWN,
+		"node": body,
+		"flash": 0.0,
+	})
+
+
+func _spawn_shot(from: Vector2, velocity: Vector2, from_player: bool) -> void:
+	var node := ColorRect.new()
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.color = COLOUR_SHOT if from_player else COLOUR_ENEMY_SHOT
+	node.size = Vector2(SHOT_SIZE, SHOT_SIZE)
+	node.position = from - node.size / 2.0
+	add_child(node)
+	shots.append({
+		"position": from,
+		"velocity": velocity,
+		"from_player": from_player,
+		"life": SHOT_LIFETIME,
+		"node": node,
+	})
+
+
+func _fire() -> bool:
+	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
+		return false
+	if journal_panel != null and journal_panel.visible:
+		return false
+	if fire_cooldown > 0.0:
+		return false
+	fire_cooldown = FIRE_COOLDOWN
+	fight_active = true
+	var dir: Vector2 = aim_direction.normalized() if aim_direction.length() > 0.0 else Vector2.RIGHT
+	_spawn_shot(player.position + dir * 14.0, dir * SHOT_SPEED, true)
+	return true
+
+
+func _dodge() -> bool:
+	if state == null or state.in_dialogue() or state.finished or fight_outcome == "lost":
+		return false
+	if dodge_cooldown > 0.0:
+		return false
+	dodge_direction = last_move_direction if last_move_direction.length() > 0.0 else aim_direction
+	dodge_timer = DODGE_TIME
+	dodge_cooldown = DODGE_COOLDOWN
+	return true
+
+
+func _blocked_by_building(point: Vector2) -> bool:
+	for building in BUILDINGS:
+		if building.has_point(point):
+			return true
+	return false
+
+
+func _living_enemies() -> int:
+	var living := 0
+	for enemy in enemies:
+		if int(enemy["hp"]) > 0:
+			living += 1
+	return living
+
+
+func _update_fight(delta: float) -> void:
+	if state == null or state.in_dialogue() or state.finished:
+		return
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
+	dodge_timer = maxf(0.0, dodge_timer - delta)
+	hurt_flash = maxf(0.0, hurt_flash - delta)
+	if player_body != null:
+		player_body.color = COLOUR_HP_LOW if hurt_flash > 0.0 else COLOUR_PLAYER
+	if fight_outcome == "lost":
+		return
+
+	if mouse_aim:
+		var to_mouse := get_global_mouse_position() - player.position
+		if to_mouse.length() > 1.0:
+			aim_direction = to_mouse.normalized()
+
+	for shot in shots.duplicate():
+		var pos: Vector2 = shot["position"] + shot["velocity"] * delta
+		shot["position"] = pos
+		shot["life"] = float(shot["life"]) - delta
+		shot["node"].position = pos - Vector2(SHOT_SIZE, SHOT_SIZE) / 2.0
+		var dead: bool = float(shot["life"]) <= 0.0 or not WORLD.has_point(pos) or _blocked_by_building(pos)
+		if not dead and bool(shot["from_player"]):
+			for enemy in enemies:
+				if int(enemy["hp"]) > 0 and pos.distance_to(enemy["position"]) <= SHOT_HIT_RADIUS:
+					enemy["hp"] = int(enemy["hp"]) - 1
+					enemy["flash"] = 0.12
+					dead = true
+					if int(enemy["hp"]) <= 0:
+						enemy["node"].visible = false
+					break
+		elif not dead and dodge_timer <= 0.0 and pos.distance_to(player.position) <= PLAYER_HIT_RADIUS:
+			player_hp -= 1
+			hurt_flash = 0.15
+			dead = true
+			if player_hp <= 0:
+				player_hp = 0
+				_lose_fight()
+		if dead:
+			_remove_shot(shot)
+
+	for enemy in enemies:
+		if int(enemy["hp"]) <= 0:
+			continue
+		enemy["cooldown"] = maxf(0.0, float(enemy["cooldown"]) - delta)
+		var enemy_pos: Vector2 = enemy["position"]
+		var to_player := player.position - enemy_pos
+		if not fight_active and to_player.length() <= ENEMY_AGGRO_RANGE:
+			fight_active = true
+		if fight_active:
+			if to_player.length() > 1.0:
+				var next: Vector2 = enemy_pos + to_player.normalized() * ENEMY_SPEED * delta
+				if not _blocked_by_building(next):
+					enemy["position"] = next
+					enemy["node"].position = next - Vector2(10.0, 10.0)
+			if float(enemy["cooldown"]) <= 0.0 and to_player.length() <= ENEMY_FIRE_RANGE:
+				enemy["cooldown"] = ENEMY_FIRE_COOLDOWN
+				_spawn_shot(enemy_pos, to_player.normalized() * ENEMY_SHOT_SPEED, false)
+		if float(enemy["flash"]) > 0.0:
+			enemy["flash"] = maxf(0.0, float(enemy["flash"]) - delta)
+			enemy["node"].color = COLOUR_ENEMY_HIT if float(enemy["flash"]) > 0.0 else COLOUR_ENEMY
+
+	if fight_outcome == "" and fight_active and _living_enemies() == 0:
+		fight_outcome = "won"
+	_update_fight_hud()
+
+
+func _remove_shot(shot: Dictionary) -> void:
+	if is_instance_valid(shot["node"]):
+		shot["node"].queue_free()
+	shots.erase(shot)
+
+
+func _lose_fight() -> void:
+	if fight_outcome == "lost":
+		return
+	fight_outcome = "lost"
+	dodge_timer = 0.0
+	player.velocity = Vector2.ZERO
+	fight_panel.visible = true
+	fight_text.text = "STREET FIGHT LOST\n\nR — retry the street"
+
+
+func _update_fight_hud() -> void:
+	if hp_label == null:
+		return
+	hp_label.text = "HP %d/%d" % [player_hp, PLAYER_MAX_HP]
+	hp_label.add_theme_color_override("font_color", COLOUR_HP_LOW if player_hp <= 2 else COLOUR_HP)
+	var living := _living_enemies()
+	if fight_outcome == "won":
+		fight_label.text = "Street clear — the goons are down."
+	elif fight_outcome == "lost":
+		fight_label.text = "Down. Press R to retry."
+	elif fight_active:
+		fight_label.text = "Fight! %d hostile(s) left · click — fire · Space — dodge" % living
+	else:
+		fight_label.text = "Goons: %d · click — fire · Space — dodge · buildings are cover" % living
+
+
+func _update_aim_line() -> void:
+	if aim_line == null:
+		return
+	var dir: Vector2 = aim_direction.normalized() if aim_direction.length() > 0.0 else Vector2.RIGHT
+	aim_line.set_point_position(0, player.position + dir * 16.0)
+	aim_line.set_point_position(1, player.position + dir * 48.0)
+	aim_line.default_color = COLOUR_SHOT if fire_cooldown > 0.0 else COLOUR_PLAYER

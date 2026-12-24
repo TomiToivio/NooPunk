@@ -28,12 +28,15 @@ godot --path . res://scenes/main.tscn
 | Key | Action |
 |---|---|
 | WASD / arrow keys | walk |
+| Mouse | aim (the line from Harri points where the gun points) |
+| Left click | fire |
+| Space | dodge (a short invulnerable dash) |
 | E | interact (talk / inspect) when the prompt names something in reach |
 | 1–9 | pick a dialogue choice |
 | J | journal (clues, notes, objective) |
 | F5 | save to `user://romppainen_street_save.json` |
 | F6 | load that save |
-| R | restart the case |
+| R | restart the case (or retry the street after a lost fight) |
 | Esc | close the dialogue or the journal |
 
 ## The tiny case
@@ -42,6 +45,23 @@ godot --path . res://scenes/main.tscn
 - **Ilona, the night noodle vendor** (yellow square, mid-street): ask about the courier → a clue.
 - **The overflowing dumpster** (green square, east side): inspect → a receipt and a journal note.
 - With both clues the ending appears; **R** restarts.
+
+## The street fight (#1365)
+
+The street is also a tiny top-down shoot-out — DDS-like in spirit: one screen, a few pixels, no
+tutorial. It sits on top of the #1350 slice without touching the case model.
+
+- **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
+  dumpster. The fight starts when you fire your first shot or when a goon notices you (within
+  about 150 px).
+- **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
+- **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
+  (player) and orange (enemy) pixels.
+- **Dodge:** Space is a short dash with a 1 s cooldown; while dodging, shots pass through you.
+- **Finish or lose:** downing all three shows *Street clear* — the case stays playable. Being
+  downed shows a retry panel; **R** restarts the street at once.
+- **The case stays independent:** the fight pauses while a dialogue is open and on the ending
+  overlay; the detective smoke tests (`street_smoke.gd`, `street_keys.gd`) still pass unchanged.
 
 ## Windowed playtest — 19 December 2026
 
@@ -86,6 +106,9 @@ godot --headless --path . --script res://tools/street_smoke.gd
 # the keyboard path: arrow keys move, E talks, E inspects, R restarts, a wall stops the player
 godot --headless --path . --fixed-fps 60 --script res://tools/street_keys.gd
 
+# the fight: real clicks and Space, goons down, win, lose, retry panel
+godot --headless --path . --fixed-fps 60 --script res://tools/street_fight_smoke.gd
+
 # the scene alone must print STREET_READY and no script error
 godot --headless --path . res://scenes/romppainen/street.tscn --quit-after 60
 ```
@@ -103,5 +126,7 @@ feature, add it, play again.
 ## Known limits
 
 - Placeholder art only; no audio.
-- One map, one NPC, one object, one ending.
+- One map, one NPC, one object, one ending — plus the #1365 street fight (three goons, no other combat).
 - The save is a development convenience, not a product feature.
+
+AI (愛) - Don't Collapse The Wave Function! (ΨΦ愛)

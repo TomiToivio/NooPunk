@@ -22,6 +22,7 @@ Newest first. Each entry is the author's own text, verbatim; metadata is archiva
 
 | file | issue | subject |
 |---|---|---|
+| [24_12_2026_STREET_SHOOTER_FIRST.md](24_12_2026_STREET_SHOOTER_FIRST.md) | #1365 | Super-simple top-down shooter first: DDS-style simplicity plus increasing layers; Nivalis / Cloudpunk / Shadows of Doubt for life and evidence |
 | [19_12_2026_GAME_FIRST_PLATFORM_1350.md](19_12_2026_GAME_FIRST_PLATFORM_1350.md) | #1350 | Game first: a tiny graphical game platform before the optional layers |
 | [07_11_2026_SIMULATOR_FIRST_STRATEGIC_RESET.md](07_11_2026_SIMULATOR_FIRST_STRATEGIC_RESET.md) | #1286 | Strategic reset: the LaclauGPT simulator first, the RPG frozen |
 | [07_11_2026_HELSINKI_2045_SCENARIO.md](07_11_2026_HELSINKI_2045_SCENARIO.md) | #1301 | 2045 Helsinki: Europol noir, three mainstream paradigm shifts, player freedom |
