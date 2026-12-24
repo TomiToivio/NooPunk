@@ -38,7 +38,7 @@ const COLOUR_DIM := Color("8892a6")
 
 ## Optional shoot-out layer (#1365): a tiny top-down fight on the same street, there if you
 ## want it. Click to fire, Space to dodge, buildings are cover. Three goons spawn away from
-## the detective path and stay idle until fired on or approached, so walking and talking
+## the detective path and stay idle until the player fires: walking, talking and looking
 ## never requires a gun; the case pauses in dialogue and on the ending.
 const PLAYER_MAX_HP := 5
 const ENEMY_HP := 2
@@ -54,7 +54,6 @@ const DODGE_SPEED_FACTOR := 3.4
 const ENEMY_SPEED := 62.0
 const ENEMY_FIRE_COOLDOWN := 1.4
 const ENEMY_FIRE_RANGE := 460.0
-const ENEMY_AGGRO_RANGE := 150.0
 const PLAYER_HIT_RADIUS := 12.0
 
 const COLOUR_ENEMY := Color("ff5566")
@@ -728,8 +727,6 @@ func _update_fight(delta: float) -> void:
 		enemy["cooldown"] = maxf(0.0, float(enemy["cooldown"]) - delta)
 		var enemy_pos: Vector2 = enemy["position"]
 		var to_player := player.position - enemy_pos
-		if not fight_active and to_player.length() <= ENEMY_AGGRO_RANGE:
-			fight_active = true
 		if fight_active:
 			if to_player.length() > 1.0:
 				var next: Vector2 = enemy_pos + to_player.normalized() * ENEMY_SPEED * delta

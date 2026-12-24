@@ -141,14 +141,17 @@ func test_dodge_grants_a_short_invulnerability_with_a_cooldown() -> void:
 	scene.free()
 
 
-func test_a_goon_notices_a_player_who_comes_close() -> void:
+func test_a_goon_does_not_start_a_fight_when_the_player_walks_close() -> void:
 	var scene := _scene_in_tree()
 	var enemy: Dictionary = (scene.get("enemies") as Array)[0]
 	var player: Node2D = scene.get("player")
 	player.position = (enemy["position"] as Vector2) + Vector2(80.0, 0.0)
 	scene.call("_update_fight", STEP)
-	check(bool(scene.get("fight_active")), "a goon that sees the player raises the fight")
+	check(not bool(scene.get("fight_active")), "walking up to a goon does not start the fight")
+	check(int(scene.get("player_hp")) == 5, "the player is not hurt by standing near a goon")
 	check(int(scene.call("_living_enemies")) == 3, "the goons are still up")
+	check(bool(scene.call("_fire")), "only the player's own shot starts the fight")
+	check(bool(scene.get("fight_active")), "firing raises the fight")
 	scene.free()
 
 

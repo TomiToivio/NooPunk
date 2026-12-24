@@ -63,7 +63,7 @@ people and three objects:
   (`street_life.gd`).
 
 The world reacts a little, not at all mechanically: the street never needs the gun, the HUD does not
-advertise it, and a fight starts only if you fire or a goon walks into you.
+advertise it, and a fight starts only when you fire.
 
 ## The optional street fight (#1365)
 
@@ -72,8 +72,8 @@ a layer rather than a pitch: one screen, a few pixels, no tutorial. It sits on t
 without touching the case model.
 
 - **Three goons** (red squares) wait at the far side of the street, away from the vendor and the
-  dumpster. They stay idle (`Goons: 3 on the street — they have not noticed you.`). The fight starts
-  when you fire your first shot or when a goon notices you (within about 150 px).
+  dumpster. They stay idle (`Goons: 3 on the street — they have not noticed you.`) and never start
+  anything: the fight begins only when you fire your first shot.
 - **You:** 5 HP. **Goons:** 2 HP each, they walk toward you and fire back.
 - **Cover:** the buildings block every shot — yours and theirs. Shots are the small yellow
   (player) and orange (enemy) pixels.

@@ -12,7 +12,7 @@ NoöPunk lives in the existing root Godot project. The older menu is the legacy 
 
 Run `godot --path .` with Godot 4.7.2 or newer. You are Harri Romppainen, in cyan. Move with WASD or arrows. Walk the block and press E at what is close: Ilona the noodle vendor, the overflowing dumpster, the man in the doorway, the 4N night tram stop and the shuttered kiosk. Talk, look, and press J to read the journal. Three pedestrians — Aino, Pekka and Leena — walk their own routes and never shoot.
 
-The street also has an optional shoot-out layer: left click fires and wakes three goons, Space dodges, buildings are cover, R restarts the street. Nothing about the case, the talking or the walking requires it — the shoot-out starts only if you fire or a goon notices you.
+The street also has an optional shoot-out layer: left click fires and wakes three goons, Space dodges, buildings are cover, R restarts the street. Nothing about the case, the talking or the walking requires it — the shoot-out starts only if you fire.
 
 The round is a noncanonical gameplay test. The [case controls](docs/adventure/GAME_SLICE_1350.md) work outside combat. Saves cover the case only. The legacy menu remains available through `godot --path . res://scenes/main.tscn`.
 
