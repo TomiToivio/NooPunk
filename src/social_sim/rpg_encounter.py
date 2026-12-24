@@ -15,7 +15,7 @@ All characters and the scene are **synthetic and noncanonical**.
 
 Run::
 
-    python -m social_sim.discourse_experiment --seed 7 --steps 4 --output /tmp/abss.json
+    python -m social_sim.discourse_experiment --seed 7 --steps 2 --output /tmp/abss.json
     python -m social_sim.rpg_encounter --record /tmp/abss.json --seed 7 \
         --script "talk:jobs,talk:rights,talk:security,talk:growth" --log
 """
@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .discourse_experiment import ANTAGONISMS, DEMANDS, EXPERIMENT, EXPERIMENT_VERSION, SIGNIFIER
+from .discourse_experiment import ANTAGONISMS, DEMAND_OF, DEMANDS, EXPERIMENT, EXPERIMENT_VERSION, SIGNIFIER
 
 __all__ = [
     "ATTRIBUTES",
@@ -202,13 +202,30 @@ class EncounterState:
     finished: bool = False
     outcome: str = ""
 
+    starting_chain: list[str] = field(default_factory=list)
+    character: Character | None = None
+    ties: list[str] = field(default_factory=list)
+    clues: list[str] = field(default_factory=list)
+    source_digest: str = ""
+
     def to_dict(self) -> dict[str, Any]:
-        return {"seed": self.seed, "round": self.round, "chain": list(self.chain),
+        return {"encounter": ENCOUNTER, "encounter_version": ENCOUNTER_VERSION,
+                "starting_chain": self.starting_chain, "ties": self.ties, "clues": self.clues,
+                "source_digest": self.source_digest,
+                "character": self.character.to_dict() if self.character else None,
+                "seed": self.seed, "round": self.round, "chain": list(self.chain),
                 "log": list(self.log), "finished": self.finished, "outcome": self.outcome}
 
     @classmethod
     def from_dict(cls, payload: Mapping[str, Any]) -> "EncounterState":
-        return cls(seed=int(payload["seed"]), round=int(payload["round"]),
+        if (payload.get("encounter", ENCOUNTER) != ENCOUNTER or
+                payload.get("encounter_version", ENCOUNTER_VERSION) != ENCOUNTER_VERSION):
+            raise ValueError("unsupported encounter save")
+        return cls(starting_chain=list(payload.get("starting_chain", payload["chain"])),
+                   character=Character.from_dict(payload["character"]) if payload.get("character") else None,
+                   ties=list(payload.get("ties", [])), clues=list(payload.get("clues", [])),
+                   source_digest=payload.get("source_digest", ""),
+                   seed=int(payload["seed"]), round=int(payload["round"]),
                    chain=list(payload["chain"]), log=list(payload["log"]),
                    finished=bool(payload["finished"]), outcome=str(payload["outcome"]))
 
@@ -220,27 +237,57 @@ def start_encounter(record: Mapping[str, Any], seed: int = 7) -> EncounterState:
     summary = record.get("summary") or {}
     if "demands_in_chain" not in summary:
         raise ValueError("the #1348 record has no summary.demands_in_chain")
-    return EncounterState(seed=seed, chain=list(summary["demands_in_chain"]))
+    chain = summary["demands_in_chain"]
+    if (not isinstance(chain, list) or any(d not in DEMANDS for d in chain)
+            or len(set(chain)) != len(chain)):
+        raise ValueError("invalid #1348 demand chain")
+    ties = []
+    for edge in record.get("social_ties", []):
+        left, right, relation = edge["source"], edge["target"], edge["relation"]
+        if left not in DEMAND_OF or right not in DEMAND_OF or relation not in ("equivalence", "opposition"):
+            raise ValueError("invalid #1348 tie")
+        ties.append(f"{left} ({DEMAND_OF[left]}) {relation} {right} ({DEMAND_OF[right]})")
+    complete = len(chain) == len(DEMANDS)
+    return EncounterState(seed=seed, chain=list(chain), starting_chain=list(chain),
+                          ties=ties, source_digest=record.get("digest", ""),
+                          finished=complete, outcome="shared-meaning" if complete else "")
 
 
 def _parse_action(action: str) -> tuple[str, str]:
-    if action == "wait":
-        return "wait", ""
+    if action in ("wait", "investigate"):
+        return action, ""
     if action.startswith("talk:"):
         demand = action[len("talk:"):].strip()
         if demand not in DEMANDS:
             raise ValueError(f"unknown demand {demand!r}; known: {DEMANDS}")
         return "talk", demand
-    raise ValueError(f"unknown action {action!r}; use talk:<demand> or wait")
+    raise ValueError(f"unknown action {action!r}; use talk:<demand>, investigate or wait")
 
 
 def play_turn(state: EncounterState, character: Character, action: str) -> dict[str, Any]:
     """Resolve one action of the digital encounter (a tabletop check when it is a Talk action)."""
+    if state.finished:
+        raise ValueError("encounter already complete")
+    if state.character and state.character != character:
+        raise ValueError("cannot switch character mid-encounter")
     kind, demand = _parse_action(action)
+    state.character = character
     state.round += 1
     entry: dict[str, Any] = {"round": state.round, "action": action}
-    if kind == "talk":
-        rng = random.Random(f"{state.seed}:{state.round}:{action}")
+    rng = random.Random(f"{state.seed}:{state.round}:{action}")
+    if kind == "investigate":
+        result = resolve_check(character, "INT", "Notice", DIFFICULTIES["everyday"], rng)
+        entry["check"] = result.to_dict()
+        if result.success:
+            clue = next((tie for tie in state.ties if tie not in state.clues), None)
+            if clue is None:
+                clue = "No further ties recorded"
+            if clue not in state.clues:
+                state.clues.append(clue)
+            entry["effect"] = clue
+        else:
+            entry["effect"] = "no_change"
+    elif kind == "talk":
         result = resolve_check(character, "CHA", "Talk", TALK_DIFFICULTY, rng)
         entry["check"] = result.to_dict()
         if result.success and demand not in state.chain:
@@ -264,21 +311,30 @@ def play_encounter(record: Mapping[str, Any], character: Character, script: Sequ
                    seed: int = 7) -> dict[str, Any]:
     """Play the scripted encounter on a #1348 record and return a JSON-safe transcript."""
     state = start_encounter(record, seed=seed)
+    _play_script(state, character, script)
+    return _transcript(state, character)
+
+
+def _play_script(state: EncounterState, character: Character, script: Sequence[str]) -> None:
     for action in script:
         if state.finished:
             break
-        play_turn(state, character, action)
-    if not state.finished:
-        state.outcome = "partial" if len(state.chain) >= 2 else "split"
+        if action.strip():
+            play_turn(state, character, action.strip())
+
+
+def _transcript(state: EncounterState, character: Character) -> dict[str, Any]:
     transcript = {
         "encounter": ENCOUNTER,
         "encounter_version": ENCOUNTER_VERSION,
-        "seed": seed,
+        "seed": state.seed,
+        "source_digest": state.source_digest,
+        "clues": list(state.clues),
         "character": character.to_dict(),
-        "starting_chain": list((record.get("summary") or {}).get("demands_in_chain") or []),
+        "starting_chain": list(state.starting_chain),
         "chain": list(state.chain),
         "rounds": list(state.log),
-        "outcome": state.outcome,
+        "outcome": state.outcome or ("partial" if len(state.chain) >= 2 else "split"),
         "antagonism_pairs": [list(pair) for pair in ANTAGONISMS],
     }
     transcript["digest"] = hashlib.sha256(
@@ -311,31 +367,66 @@ def render_log(transcript: Mapping[str, Any]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record", type=Path, help="#1348 experiment record JSON")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--resume", type=Path)
+    parser.add_argument("--save", type=Path)
+    source.add_argument("--record", type=Path, help="#1348 experiment record JSON")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--character", choices=sorted(SAMPLE_CHARACTERS), default="detective")
-    parser.add_argument("--script", default="talk:jobs,wait,talk:rights,talk:security",
-                        help="comma-separated actions: talk:<demand> or wait")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--interactive", action="store_true")
+    mode.add_argument("--script",
+                        help="comma-separated actions: talk:<demand>, investigate or wait")
     parser.add_argument("--log", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
 
-    if args.record is not None:
-        record = json.loads(args.record.read_text(encoding="utf-8"))
+    if args.resume:
+        state = load_state(args.resume)
     else:
-        from .discourse_experiment import run_experiment
+        if args.record:
+            record = json.loads(args.record.read_text(encoding="utf-8"))
+        else:
+            from .discourse_experiment import run_experiment
 
-        record = run_experiment(seed=args.seed, steps=4)
+            record = run_experiment(seed=args.seed, steps=2)
+        state = start_encounter(record, args.seed)
 
-    character = SAMPLE_CHARACTERS[args.character]
-    script = [item.strip() for item in args.script.split(",") if item.strip()]
-    transcript = play_encounter(record, character, script, seed=args.seed)
+    character = state.character or SAMPLE_CHARACTERS[args.character]
+    state.character = character
+    if args.interactive:
+        print(f"Night Shift Committee | {character.name} | Link all four demands to {SIGNIFIER}.")
+        print("talk:<demand> (CHA + Talk vs 10), investigate (INT + Notice vs 8), wait, done")
+        for clue in state.clues:
+            print("Clue:", clue)
+        while not state.finished:
+            missing = [d for d in DEMANDS if d not in state.chain]
+            print("Linked:", ", ".join(state.chain) or "none", "| Missing:", ", ".join(missing))
+            try:
+                action = input(f"Round {state.round + 1}> ").strip()
+            except EOFError:
+                break
+            if action == "done":
+                break
+            try:
+                entry = play_turn(state, character, action)
+            except ValueError as error:
+                print(error)
+                continue
+            print(entry["effect"])
+    else:
+        script = args.script if args.script is not None else (
+            "" if args.resume else "talk:jobs,wait,talk:rights,talk:security")
+        _play_script(state, character, script.split(","))
+    if args.save:
+        save_state(state, args.save)
+    transcript = _transcript(state, character)
 
     if args.output:
         args.output.write_text(json.dumps(transcript, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
                                encoding="utf-8")
         print(f"wrote {args.output} (outcome {transcript['outcome']}, digest {transcript['digest'][:12]})")
-    elif args.log:
+    elif args.log or args.interactive:
         print(render_log(transcript))
     else:
         print(json.dumps(transcript, indent=2, sort_keys=True, ensure_ascii=False))
